@@ -81,11 +81,16 @@ def run():
                     expect(page.locator("#services")).to_have_count(1)
                     expect(page.locator("#services .service-overview-card")).to_have_count(3)
                     # Dispatch to the moving orbit thumbnail to test its browser handler without a timing-sensitive pointer.
-                    page.locator('.orbit-gallery img[data-project="water"]').dispatch_event("click")
+                    opener = page.locator('.orbit-project:has(img[data-project="water"])')
+                    opener.press("Enter")
                     expect(page.locator("#magnified-gallery")).to_be_visible()
                     expect(page.locator("#magnified-project-title")).to_contain_text("Water and sewage")
                     expect(page.locator("#magnified-image")).to_have_attribute("src", re.compile(r"Water and sewage networks works/"))
-                    page.locator("#close-magnified").click()
+                    expect(page.locator("#magnified-project-title")).to_be_focused()
+                    expect(opener).to_have_attribute("aria-expanded", "true")
+                    page.keyboard.press("Escape")
+                    expect(opener).to_be_focused()
+                    expect(opener).to_have_attribute("aria-expanded", "false")
                     expect(page.locator("#magnified-gallery")).to_be_hidden()
                     assert not page.locator("form.form").evaluate("(form) => form.checkValidity()")
                     assert not errors, f"{size}: unexpected JS errors: {errors}"
