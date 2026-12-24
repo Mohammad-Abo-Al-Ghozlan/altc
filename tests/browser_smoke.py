@@ -50,7 +50,14 @@ def run():
                     expect(page.locator("html")).to_have_attribute("lang", "en")
                     expect(page.locator("#hero .lang-video")).to_have_count(1)
                     expect(page.locator("#hero-video")).to_have_attribute("poster", "assets/bg.jpeg")
+                    assert page.locator("#hero-video").get_attribute("src") is None
+                    assert page.locator("video").evaluate_all("(videos) => videos.every(v => v.paused)")
+                    expect(page.locator("#handwriting-animation")).to_be_visible()
+                    assert page.locator("#handwriting-animation").evaluate("(h) => h.offsetWidth > 0")
+                    page.emulate_media(reduced_motion="no-preference")
                     expect(page.locator("#hero-video")).to_have_attribute("src", "assets/bg-home-en.mp4")
+                    page.emulate_media(reduced_motion="reduce")
+                    expect(page.locator("#hero-video")).not_to_have_attribute("src", re.compile(".+"))
 
                     if size["width"] == 390:
                         toggler = page.locator(".navbar-toggler")
@@ -75,7 +82,11 @@ def run():
                         page.locator(f'.lang-select[data-lang="{locale}"]').click()
                         expect(page.locator("html")).to_have_attribute("lang", locale)
                         expect(page.locator("html")).to_have_attribute("dir", "rtl" if locale == "ar" else "ltr")
+                        assert page.locator("#hero-video").get_attribute("src") is None
+                        page.emulate_media(reduced_motion="no-preference")
                         expect(page.locator("#hero-video")).to_have_attribute("src", "assets/bg-home-ar.mp4" if locale == "ar" else "assets/bg-home-en.mp4")
+                        page.emulate_media(reduced_motion="reduce")
+                        expect(page.locator("#hero-video")).not_to_have_attribute("src", re.compile(".+"))
                         expect(page.locator("#hero .lang-video")).to_have_count(1)
 
                     expect(page.locator("#services")).to_have_count(1)

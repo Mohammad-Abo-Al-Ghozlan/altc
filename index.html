@@ -1279,17 +1279,11 @@
                   // Add intersection observer for scroll-based replay
                   this.setupIntersectionObserver();
 
-                  // Add accessibility
-                  this.element.setAttribute("role", "banner");
-                  this.element.setAttribute(
-                    "aria-label",
-                    "AFKAR AL-TATWEER company logo with typing animation"
-                  );
                 }
               }
 
               replay() {
-                if (this.isAnimating) return;
+                if (this.isAnimating || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
                 this.isAnimating = true;
 
@@ -2779,7 +2773,7 @@
 
     <!-- About Section -->
     <!-- <section id="about">
-        <video class="video-background" autoplay muted loop>
+        <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
             <source src="https://assets.mixkit.co/videos/preview/mixkit-architect-reviewing-blueprints-41363-large.mp4" type="video/mp4">
         </video>
         <div class="section-overlay"></div>
@@ -2799,7 +2793,7 @@
     <!-- About Section -->
     <section id="about" class="about-section">
       <!-- Background video -->
-      <video class="video-background" autoplay muted loop playsinline>
+      <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
         <source
           src="https://assets.mixkit.co/videos/preview/mixkit-architect-reviewing-blueprints-41363-large.mp4"
           type="video/mp4"
@@ -3796,7 +3790,7 @@
     <section id="projects">
       <div class="project-slider">
         <div class="project-slide active">
-          <video class="video-background" autoplay muted loop>
+          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
             <source src="assets/bg-new.mp4" type="video/mp4" />
           </video>
           <div class="section-overlay"></div>
@@ -3806,7 +3800,7 @@
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" autoplay muted loop>
+          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
             <source src="assets/bg-new2.mp4" type="video/mp4" />
           </video>
           <div class="section-overlay"></div>
@@ -3816,7 +3810,7 @@
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" autoplay muted loop>
+          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
             <source src="assets/bg-new-3.mp4" type="video/mp4" />
           </video>
           <div class="section-overlay"></div>
@@ -3826,7 +3820,7 @@
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" autoplay muted loop>
+          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
             <source src="assets/bg-new-4.mp4" type="video/mp4" />
           </video>
           <div class="section-overlay"></div>
@@ -3834,7 +3828,7 @@
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" autoplay muted loop>
+          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
             <source src="assets/bg-new-5.mp4" type="video/mp4" />
           </video>
           <div class="section-overlay"></div>
@@ -5044,14 +5038,15 @@ document.addEventListener('DOMContentLoaded', function() {
         showSlide(currentSlide);
       });
 
-      // Auto slide every 5 seconds
+      // Auto slide only when the visitor has not requested reduced motion.
       setInterval(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         currentSlide = (currentSlide + 1) % slides.length;
         showSlide(currentSlide);
       }, 5000);
 
-      // Initialize particles
-      createParticles();
+      // Decorative particles are optional and hidden by the reduced-motion stylesheet.
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) createParticles();
 
     </script>
     <style>
@@ -6032,6 +6027,14 @@ function switchHeroVideo(lang) {
   const video = document.getElementById('hero-video');
   if (!video) return;
 
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    video.pause();
+    if (video.hasAttribute('src')) {
+      video.removeAttribute('src');
+      video.load();
+    }
+    return; // Preserve the existing poster without autoplay or video download.
+  }
   const source = lang === 'ar' ? 'assets/bg-home-ar.mp4' : 'assets/bg-home-en.mp4';
   if (video.getAttribute('src') !== source) {
     video.pause();
@@ -6046,6 +6049,17 @@ function switchHeroVideo(lang) {
   }
 }
 
+// Decorative background videos pause whenever reduced motion is requested.
+function updateDecorativeMotion() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  switchHeroVideo(document.documentElement.lang);
+  document.querySelectorAll('video.video-background').forEach(video => {
+    if (reduce) video.pause();
+    else if (video.paused) video.play().catch(() => {});
+  });
+}
+window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', updateDecorativeMotion);
+
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', function() {
   console.log('Language system initialized');
@@ -6053,6 +6067,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Set default language from localStorage or default to English
   const savedLang = readPreferredLanguage();
   setLanguage(savedLang);
+  updateDecorativeMotion();
   
   // Add click handlers to language dropdown items
   document.querySelectorAll('.lang-select').forEach(link => {
@@ -6118,5 +6133,30 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+
+<style>
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition: none !important;
+    }
+    #handwriting-animation {
+      width: auto !important;
+      max-width: 100%;
+      white-space: normal;
+      animation: none !important;
+    }
+    #handwriting-animation::before { animation: none !important; transform: scaleX(1); }
+    #handwriting-animation::after { display: none; }
+    #particles-container, .floating-logo, .construction-elements { display: none !important; }
+    .orbit-gallery { animation: none !important; }
+    .project-slide { transition: none !important; }
+    /* The video reel is decorative. Retain a static poster and keep project discovery in the gallery. */
+    .project-nav { display: none !important; }
+  }
+</style>
+
 </body>
 </html>
