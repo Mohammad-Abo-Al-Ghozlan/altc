@@ -11,6 +11,6 @@ for(const field of ['name','email','message']){
 }
 assert.match(form,/<input[^>]*id="contact-name"[^>]*autocomplete="name"/);
 assert.match(form,/<input[^>]*id="contact-email"[^>]*type="email"[^>]*autocomplete="email"/);
-assert.match(form,/<button type="submit"[^>]*data-translate="contact_button"/);
+assert.match(form,/<button type="submit"[^>]*data-translate="contact_submit"/);
 assert(!form.includes('action='));
 console.log('ALTC contact form: translated labels linked to distinct field IDs, autocomplete and explicit submit type PASS');
