@@ -1983,6 +1983,13 @@
   <br>
   <p data-translate="gallery_click" style="justify-content: center; text-align: center;color: rgba(255, 180, 0, 0.8);"><br>Click on any image to view it in magnified view</p>
   
+  <div class="gallery-project-picker" hidden>
+    <label for="gallery-project-choice" data-translate="gallery_browse_label">Browse project photos</label>
+    <div class="gallery-project-picker-controls">
+      <select id="gallery-project-choice" aria-controls="magnified-gallery"></select>
+      <button type="button" id="gallery-project-open" aria-controls="magnified-gallery" aria-expanded="false" data-translate="gallery_view_photos">View photos</button>
+    </div>
+  </div>
   <!-- Magnified gallery with thumbnail carousel -->
   <div id="magnified-gallery" role="region" aria-labelledby="magnified-project-title" style="display: none; margin-top: 40px; padding: 20px;">
     <div id="magnified-image-container" style="text-align: center; margin-bottom: 30px;">
@@ -2005,6 +2012,7 @@
     ">
     </h3>
 
+    <p id="gallery-photo-status" class="gallery-photo-status" role="status" aria-live="polite"></p>
     <!-- Thumbnail Carousel Container -->
     <div class="thumbnail-carousel-container" style="
       position: relative;
@@ -2090,6 +2098,23 @@
 </div>
 
 <style>
+  .gallery-project-picker {
+    margin: 22px auto 0;
+    max-width: 720px;
+    padding: 15px 18px;
+    background: rgba(28, 27, 22, 0.94);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 12px;
+    color: #fff;
+    text-align: start;
+  }
+  .gallery-project-picker[hidden] { display: none; }
+  .gallery-project-picker label { display: block; margin-bottom: 8px; }
+  .gallery-project-picker-controls { display: flex; align-items: stretch; gap: 10px; flex-wrap: wrap; }
+  .gallery-project-picker select { flex: 1 1 260px; min-width: 0; max-width: 100%; color: #fff; background: #212121; padding: 8px 10px; min-height: 44px; border: 1px solid #d4af37; border-radius: 5px; font: inherit; }
+  .gallery-project-picker button { min-height: 44px; padding: 8px 16px; background: #d4af37; color: #161616; border: 0; border-radius: 5px; font-weight: 600; }
+  .gallery-photo-status { text-align: center; color: #eee; margin: 0 0 12px; }
+  .carousel-btn:disabled { opacity: .45; cursor: default !important; }
   .orbit-gallery-container {
     position: relative;
     width: 100%;
@@ -2355,6 +2380,10 @@
     const closeButton = document.getElementById('close-magnified');
     const prevBtn = document.querySelector('.prev-btn');
     const nextBtn = document.querySelector('.next-btn');
+    const projectPicker = document.querySelector('.gallery-project-picker');
+    const projectChoice = document.getElementById('gallery-project-choice');
+    const projectOpen = document.getElementById('gallery-project-open');
+    const photoStatus = document.getElementById('gallery-photo-status');
     
     let currentProject = '';
     let currentIndex = 0;
@@ -2389,7 +2418,39 @@
       });
     });
 
+    function updateProjectPicker() {
+      const language = translations[getCurrentLanguage()] || translations.en;
+      const titles = getProjectTitles();
+      const selected = projectChoice.value;
+      const keys = Object.keys(projectGalleries);
+      projectChoice.replaceChildren();
+      for (const key of keys) {
+        const option = document.createElement('option');
+        option.value = key;
+        const collection = ['asphalt', 'asphaltDetail', 'asphaltPhase2'].indexOf(key);
+        option.textContent = titles[key] + (collection >= 0 ? ' — ' + language.gallery_collection + ' ' + (collection + 1) : '');
+        projectChoice.appendChild(option);
+      }
+      if (keys.includes(selected)) projectChoice.value = selected;
+      projectPicker.hidden = false;
+    }
+
+    function updatePhotoStatus() {
+      const images = projectGalleries[currentProject] || [];
+      if (!images.length) return;
+      const language = translations[getCurrentLanguage()] || translations.en;
+      const number = new Intl.NumberFormat(getCurrentLanguage());
+      photoStatus.textContent = language.gallery_photo_count.replace('{current}', number.format(currentIndex + 1)).replace('{total}', number.format(images.length));
+      magnifiedImage.alt = getProjectTitles()[currentProject] + ' — ' + photoStatus.textContent;
+      prevBtn.disabled = images.length < 2;
+      nextBtn.disabled = images.length < 2;
+    }
+
+    projectOpen.addEventListener('click', () => openMagnifiedGallery(projectChoice.value, projectOpen));
+
     function openMagnifiedGallery(projectKey, opener) {
+      if (!Object.prototype.hasOwnProperty.call(projectGalleries, projectKey) || !projectGalleries[projectKey].length) return;
+      projectChoice.value = projectKey;
       if (galleryOpener) galleryOpener.setAttribute('aria-expanded', 'false');
       galleryOpener = opener;
       galleryOpener.setAttribute('aria-expanded', 'true');
@@ -2439,6 +2500,7 @@
         thumbnailCarousel.appendChild(button);
       });
       
+      updatePhotoStatus();
       // Center the active thumbnail
       scrollToActiveThumbnail();
       
@@ -2463,6 +2525,7 @@
           }
         });
         
+        updatePhotoStatus();
         // Center the active thumbnail
         scrollToActiveThumbnail();
       }
@@ -2472,7 +2535,7 @@
       const thumbnails = document.querySelectorAll('.thumbnail-carousel-track img');
       if (thumbnails[currentIndex]) {
         thumbnails[currentIndex].scrollIntoView({
-          behavior: 'smooth',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
           block: 'nearest',
           inline: 'center'
         });
@@ -2524,6 +2587,7 @@
     
     // Function to update gallery when language changes
     window.updateGalleryTitles = function() {
+      updateProjectPicker();
       const language = translations[getCurrentLanguage()] || translations.en;
       prevBtn.setAttribute('aria-label', language.btn_prev);
       nextBtn.setAttribute('aria-label', language.btn_next);
@@ -2534,7 +2598,7 @@
         const projectTitles = getProjectTitles();
         const projectTitle = projectTitles[currentProject] || 'Project Gallery';
         magnifiedTitle.textContent = projectTitle;
-        magnifiedImage.alt = projectTitle;
+        updatePhotoStatus();
       }
     };
   })();
@@ -5250,6 +5314,10 @@ const translations = {
     "project4_description": "Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/110KV",
     "magnifiedProjectTitle": "Project Gallery",
     gallery_image_label: "Image",
+    gallery_browse_label: "Browse project photos",
+    gallery_view_photos: "View photos",
+    gallery_collection: "Collection",
+    gallery_photo_count: "Image {current} of {total}",
     "contributors_title": "Our Trusted Partners",
     "contributors_subtitle": "Collaborating with industry leaders to deliver exceptional construction solutions",
     "excellence_quality_value": "ISO 9001:2015",
@@ -5456,6 +5524,10 @@ const translations = {
     "project4_description": "أعمال الأسفلت لمحطة التحويل الفرعية ينبع 04-BSB-ESF-IWP 380/110 كيلو فولت",
     "magnifiedProjectTitle": "معرض المشاريع",
     gallery_image_label: "الصورة",
+    gallery_browse_label: "تصفح صور المشاريع",
+    gallery_view_photos: "عرض الصور",
+    gallery_collection: "مجموعة",
+    gallery_photo_count: "الصورة {current} من {total}",
     "contributors_title": "شركاؤنا الموثوقون",
     "contributors_subtitle": "نتعاون مع قادة الصناعة لتقديم حلول إنشائية استثنائية",
     "excellence_quality_value": "ISO 9001:2015",
@@ -5662,6 +5734,10 @@ const translations = {
     "project4_description": "Trabajos de asfalto en la Subestación Yanbu04-BSB-ESF-IWP 380/110KV",
     "magnifiedProjectTitle": "Galería de Proyectos",
     gallery_image_label: "Imagen",
+    gallery_browse_label: "Explorar fotos de proyectos",
+    gallery_view_photos: "Ver fotos",
+    gallery_collection: "Colección",
+    gallery_photo_count: "Imagen {current} de {total}",
     "contributors_title": "Nuestros Socios de Confianza",
     "contributors_subtitle": "Colaborando con líderes de la industria para ofrecer soluciones de construcción excepcionales",
     "excellence_quality_value": "ISO 9001:2015",
@@ -5868,6 +5944,10 @@ const translations = {
     "project4_description": "延布04-BSB-ESF-IWP 380/110KV变电站沥青工程",
     "magnifiedProjectTitle": "项目图库",
     gallery_image_label: "图片",
+    gallery_browse_label: "浏览项目照片",
+    gallery_view_photos: "查看照片",
+    gallery_collection: "相册",
+    gallery_photo_count: "第 {current} 张，共 {total} 张",
     "contributors_title": "我们的信任伙伴",
     "contributors_subtitle": "与行业领导者合作，提供卓越的建筑解决方案",
     "excellence_quality_value": "ISO 9001:2015",
