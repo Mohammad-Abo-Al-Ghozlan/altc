@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const block=html.slice(html.indexOf('// Select one hero media resource.'),html.indexOf('// Initialize when page loads',html.indexOf('// Select one hero media resource.')));
+const block=html.slice(html.indexOf('// Select one hero media resource.'),html.indexOf('// Initialize the locale from an explicit URL',html.indexOf('// Select one hero media resource.')));
 const hero=html.replace(/<!--[\s\S]*?-->/g,'').match(/<div class="fullscreen-bg" aria-hidden="true">[\s\S]*?<\/div>/)[0];
 assert.equal((hero.match(/<video\b/g)||[]).length,1);
 assert.match(hero,/preload="none"/);assert.match(hero,/poster="assets\/bg.jpeg"/);
