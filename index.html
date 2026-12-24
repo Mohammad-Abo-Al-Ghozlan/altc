@@ -6080,6 +6080,27 @@ const translations = {
   }
 };
 
+// Persist locale on a best-effort basis; storage may be blocked or unavailable.
+function normalizeLanguage(lang) {
+  return typeof lang === 'string' && Object.prototype.hasOwnProperty.call(translations, lang) ? lang : 'en';
+}
+
+function readPreferredLanguage() {
+  try {
+    return normalizeLanguage(window.localStorage.getItem('preferred-language'));
+  } catch {
+    return 'en';
+  }
+}
+
+function persistLanguage(lang) {
+  try {
+    window.localStorage.setItem('preferred-language', normalizeLanguage(lang));
+  } catch {
+    // Language switching still works for the current page without persistence.
+  }
+}
+
 // Simple translation function
 function setLanguageOLD(lang) {
   console.log('Setting language to:', lang);
@@ -6130,16 +6151,12 @@ function setLanguageOLD(lang) {
   }
   
   // Store language preference
-  localStorage.setItem('preferred-language', lang);
+  persistLanguage(lang);
 }
 
 function setLanguage(lang) {
+  lang = normalizeLanguage(lang);
   console.log('Setting language to:', lang);
-  
-  if (!translations[lang]) {
-    console.error('Language not found:', lang);
-    return;
-  }
   
   // Set RTL for Arabic only, LTR for others
   if (lang === 'ar') {
@@ -6188,7 +6205,7 @@ function setLanguage(lang) {
   }
   
   // Store preference
-  localStorage.setItem('preferred-language', lang);
+  persistLanguage(lang);
   
   // Force layout update for RTL
   if (lang === 'ar') {
@@ -6232,7 +6249,7 @@ document.addEventListener('DOMContentLoaded', function() {
   console.log('Language system initialized');
   
   // Set default language from localStorage or default to English
-  const savedLang = localStorage.getItem('preferred-language') || 'en';
+  const savedLang = readPreferredLanguage();
   setLanguage(savedLang);
   
   // Add click handlers to language dropdown items
