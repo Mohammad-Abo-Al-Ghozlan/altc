@@ -119,6 +119,38 @@
         width: 100%;
       }
 
+
+      /* Static fallback: don't hide navigation behind an unavailable CDN disclosure. */
+      html:not(.bootstrap-navigation-ready) nav.navbar {
+        position: relative;
+        padding: 12px 16px;
+        background: #171713;
+        display: block;
+      }
+      html:not(.bootstrap-navigation-ready) nav.navbar .container-fluid { display: block; }
+      html:not(.bootstrap-navigation-ready) nav.navbar .navbar-brand { display: inline-flex; margin-bottom: 8px; max-width: 100%; white-space: normal; }
+      html:not(.bootstrap-navigation-ready) nav.navbar .navbar-toggler,
+      html:not(.bootstrap-navigation-ready) nav.navbar #languageDropdown { display: none !important; }
+      html:not(.bootstrap-navigation-ready) #navbarNav { display: block !important; }
+      html:not(.bootstrap-navigation-ready) nav.navbar .navbar-nav {
+        display: flex; flex-wrap: wrap; flex-direction: row; align-items: center;
+        gap: 4px 12px; padding: 0; margin: 0; list-style: none;
+      }
+      html:not(.bootstrap-navigation-ready) nav.navbar .nav-link {
+        display: inline-flex; margin: 0; padding: 5px 0; min-height: 40px; align-items: center;
+      }
+      html:not(.bootstrap-navigation-ready) nav.navbar .dropdown-menu {
+        position: static !important; display: flex !important; flex-wrap: wrap;
+        gap: 2px 8px; padding: 0; margin: 0; list-style: none;
+        min-width: 0; border: 0; background: transparent;
+      }
+      html:not(.bootstrap-navigation-ready) nav.navbar .dropdown-item {
+        display: inline-flex; color: #fff; min-height: 40px; padding: 5px 8px;
+        align-items: center; text-decoration: underline;
+      }
+      html:not(.locale-navigation-ready) nav.navbar .nav-item.dropdown { display: none !important; }
+      html:not(.bootstrap-navigation-ready) #hero { padding-top: 32px !important; }
+
       /* 3D Scene Containers */
 
       .three-scene {
@@ -6285,6 +6317,18 @@ function setupContactDraft() {
   });
 }
 
+// Use the Bootstrap disclosure only when both its stylesheet and API are available.
+function enableBootstrapNavigation() {
+  if (!window.bootstrap?.Collapse || !window.bootstrap?.Dropdown) return;
+  const probe = document.createElement('span');
+  probe.className = 'd-none';
+  probe.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(probe);
+  const stylesheetAvailable = window.getComputedStyle(probe).display === 'none';
+  probe.remove();
+  if (stylesheetAvailable) document.documentElement.classList.add('bootstrap-navigation-ready');
+}
+
 // Initialize the locale from an explicit URL, then navigation history, then storage.
 document.addEventListener('DOMContentLoaded', function() {
   const initialLanguage = languageFromLocation(window.location.href, window.history.state);
@@ -6295,6 +6339,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // The page remains usable when history updates are blocked.
   }
   setLanguage(initialLanguage);
+  document.documentElement.classList.add('locale-navigation-ready');
+  enableBootstrapNavigation();
   setupContactDraft();
   updateDecorativeMotion();
 
