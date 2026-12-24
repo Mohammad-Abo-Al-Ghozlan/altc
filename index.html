@@ -1964,31 +1964,31 @@
             <!-- Updated orbit gallery to use actual project images -->
 <div class="orbit-gallery-container">
   <div class="orbit-gallery">
-    <span style="--i: 1">
+    <button type="button" class="orbit-project" style="--i: 1" aria-controls="magnified-gallery" aria-expanded="false">
       <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/main.png" alt="Asphalt Work Project" data-project="asphalt">
-    </span>
-    <span style="--i: 2">
+    </button>
+    <button type="button" class="orbit-project" style="--i: 2" aria-controls="magnified-gallery" aria-expanded="false">
       <img src="assets/faced mock-up The line  Neom project- Concrete work/main.jpeg" alt="Neom Concrete Project" data-project="neom">
-    </span>
-    <span style="--i: 3">
+    </button>
+    <button type="button" class="orbit-project" style="--i: 3" aria-controls="magnified-gallery" aria-expanded="false">
       <img src="assets/STRUCTURE CONCRETE WORKS FOR JEDDAH  CENTERAL STADIUM AND SURROUNDING VILLAGES/main.jpeg" alt="Jeddah Stadium Project" data-project="jeddah">
-    </span>
-    <span style="--i: 4">
+    </button>
+    <button type="button" class="orbit-project" style="--i: 4" aria-controls="magnified-gallery" aria-expanded="false">
       <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/new9.jpeg" alt="Yanbu Asphalt Work Project" data-project="asphaltDetail">
-    </span>
-    <span style="--i: 5">
+    </button>
+    <button type="button" class="orbit-project" style="--i: 5" aria-controls="magnified-gallery" aria-expanded="false">
       <img src="assets/Water and sewage networks works/mainnew.jpeg" alt="Water Networks Project" data-project="water">
-    </span>
-    <span style="--i: 6">
+    </button>
+    <button type="button" class="orbit-project" style="--i: 6" aria-controls="magnified-gallery" aria-expanded="false">
       <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/main.jpg" alt="Yanbu Asphalt Work Project, Part 2" data-project="asphaltPhase2">
-    </span>
+    </button>
   </div>
 
   <br>
   <p data-translate="gallery_click" style="justify-content: center; text-align: center;color: rgba(255, 180, 0, 0.8);"><br>Click on any image to view it in magnified view</p>
   
   <!-- Magnified gallery with thumbnail carousel -->
-  <div id="magnified-gallery" style="display: none; margin-top: 40px; padding: 20px;">
+  <div id="magnified-gallery" role="region" aria-labelledby="magnified-project-title" style="display: none; margin-top: 40px; padding: 20px;">
     <div id="magnified-image-container" style="text-align: center; margin-bottom: 30px;">
       <img id="magnified-image" src="" alt="Magnified" style="
         max-width: 80%;
@@ -1999,7 +1999,7 @@
       "/>
     </div>
     
-    <h3 id="magnified-project-title" data-translate="magnifiedProjectTitle" style="
+    <h3 id="magnified-project-title" tabindex="-1" data-translate="magnifiedProjectTitle" style="
       text-align: center;
       color: #d4af37;
       margin-bottom: 20px;
@@ -2017,7 +2017,7 @@
       padding: 0 40px;
     ">
       <!-- Previous Button -->
-      <button class="carousel-btn prev-btn" style="
+      <button type="button" class="carousel-btn prev-btn" aria-label="Previous image" style="
         position: absolute;
         left: 0;
         top: 50%;
@@ -2053,7 +2053,7 @@
       </div>
       
       <!-- Next Button -->
-      <button class="carousel-btn next-btn" style="
+      <button type="button" class="carousel-btn next-btn" aria-label="Next image" style="
         position: absolute;
         right: 0;
         top: 50%;
@@ -2077,7 +2077,7 @@
     </div>
     
     <div style="text-align: center; margin-top: 20px;">
-      <button id="close-magnified" data-translate="gallery_close" style="
+      <button type="button" id="close-magnified" data-translate="gallery_close" style="
         padding: 12px 40px;
         background: linear-gradient(135deg, #d4af37, #f4d03f);
         border: none;
@@ -2108,7 +2108,7 @@
     animation: spin 15s linear infinite;
   }
 
-  .orbit-gallery span {
+  .orbit-gallery .orbit-project {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -2118,6 +2118,24 @@
     transform: rotateY(calc(var(--i) * 60deg)) translateZ(350px);
   }
 
+  .orbit-gallery .orbit-project,
+  .thumbnail-carousel-track .gallery-thumbnail {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .thumbnail-carousel-track .gallery-thumbnail {
+    flex: 0 0 auto;
+  }
+  .orbit-gallery .orbit-project:focus-visible,
+  .thumbnail-carousel-track .gallery-thumbnail:focus-visible {
+    outline: 3px solid #ffb400;
+    outline-offset: 3px;
+  }
+  .orbit-gallery:focus-within {
+    animation-play-state: paused;
+  }
   .orbit-gallery img {
     width: 100%;
     height: 100%;
@@ -2193,7 +2211,7 @@
       height: 300px;
     }
     
-    .orbit-gallery span {
+    .orbit-gallery .orbit-project {
       width: 140px;
       height: 160px;
       transform: rotateY(calc(var(--i) * 60deg)) translateZ(250px);
@@ -2221,7 +2239,7 @@
       height: 250px;
     }
     
-    .orbit-gallery span {
+    .orbit-gallery .orbit-project {
       width: 120px;
       height: 140px;
       transform: rotateY(calc(var(--i) * 60deg)) translateZ(200px);
@@ -2344,6 +2362,7 @@
     
     let currentProject = '';
     let currentIndex = 0;
+    let galleryOpener = null;
     
     // Function to get current language
     function getCurrentLanguage() {
@@ -2366,15 +2385,18 @@
     }
     
     // Add click event to orbit gallery images
-    document.querySelectorAll('.orbit-gallery img').forEach((img) => {
-      img.addEventListener('click', function(e) {
-        e.stopPropagation();
-        const projectKey = this.getAttribute('data-project');
-        openMagnifiedGallery(projectKey);
+    document.querySelectorAll('.orbit-gallery .orbit-project').forEach(button => {
+      button.addEventListener('click', function(event) {
+        event.stopPropagation();
+        const projectKey = this.querySelector('img').dataset.project;
+        openMagnifiedGallery(projectKey, this);
       });
     });
-    
-    function openMagnifiedGallery(projectKey) {
+
+    function openMagnifiedGallery(projectKey, opener) {
+      if (galleryOpener) galleryOpener.setAttribute('aria-expanded', 'false');
+      galleryOpener = opener;
+      galleryOpener.setAttribute('aria-expanded', 'true');
       console.log('Opening gallery for project:', projectKey);
       console.log('Project images:', projectGalleries[projectKey]);
       
@@ -2390,6 +2412,7 @@
 
       // Set title
       magnifiedTitle.textContent = projectTitle;
+      magnifiedImage.alt = projectTitle;
 
       // Set main image to first one
       currentIndex = 0;
@@ -2404,28 +2427,27 @@
       thumbnailCarousel.innerHTML = '';
       
       projectImages.forEach((imgPath, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'gallery-thumbnail';
+        const language = translations[getCurrentLanguage()] || translations.en;
+        button.setAttribute('aria-label', language.gallery_image_label + ' ' + (index + 1));
+        button.setAttribute('aria-pressed', String(index === currentIndex));
         const thumb = document.createElement('img');
         thumb.src = imgPath;
-        thumb.alt = `Thumbnail ${index + 1}`;
-        
-        if (index === currentIndex) {
-          thumb.classList.add('active');
-        }
-        
-        thumb.addEventListener('click', function() {
-          setActiveImage(index);
-        });
-        
-        thumbnailCarousel.appendChild(thumb);
+        thumb.alt = '';
+        thumb.loading = 'lazy';
+        if (index === currentIndex) thumb.classList.add('active');
+        button.appendChild(thumb);
+        button.addEventListener('click', () => setActiveImage(index));
+        thumbnailCarousel.appendChild(button);
       });
       
       // Center the active thumbnail
       scrollToActiveThumbnail();
       
-      // Scroll to gallery
-      setTimeout(() => {
-        magnifiedGallery.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 100);
+      magnifiedTitle.focus({ preventScroll: true });
+      magnifiedGallery.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' });
     }
     
     function setActiveImage(index) {
@@ -2437,6 +2459,7 @@
         
         // Update active thumbnail
         document.querySelectorAll('.thumbnail-carousel-track img').forEach((thumb, i) => {
+          thumb.parentElement.setAttribute('aria-pressed', String(i === index));
           if (i === index) {
             thumb.classList.add('active');
           } else {
@@ -2479,13 +2502,13 @@
     
     // Keyboard navigation
     document.addEventListener('keydown', function(e) {
-      if (magnifiedGallery.style.display === 'block') {
+      if (magnifiedGallery.style.display === 'block' && magnifiedGallery.contains(document.activeElement)) {
         if (e.key === 'ArrowLeft') {
-          prevBtn.click();
+          e.preventDefault(); prevBtn.click();
         } else if (e.key === 'ArrowRight') {
-          nextBtn.click();
+          e.preventDefault(); nextBtn.click();
         } else if (e.key === 'Escape') {
-          closeMagnifiedGallery();
+          e.preventDefault(); closeMagnifiedGallery();
         }
       }
     });
@@ -2495,15 +2518,27 @@
     
     function closeMagnifiedGallery() {
       magnifiedGallery.style.display = 'none';
-      orbitGallery.style.animationPlayState = 'running';
+      orbitGallery.style.animationPlayState = '';
+      if (galleryOpener) {
+        galleryOpener.setAttribute('aria-expanded', 'false');
+        galleryOpener.focus();
+        galleryOpener = null;
+      }
     }
     
     // Function to update gallery when language changes
     window.updateGalleryTitles = function() {
+      const language = translations[getCurrentLanguage()] || translations.en;
+      prevBtn.setAttribute('aria-label', language.btn_prev);
+      nextBtn.setAttribute('aria-label', language.btn_next);
+      thumbnailCarousel.querySelectorAll('.gallery-thumbnail').forEach((button, index) => {
+        button.setAttribute('aria-label', language.gallery_image_label + ' ' + (index + 1));
+      });
       if (currentProject && magnifiedGallery.style.display === 'block') {
         const projectTitles = getProjectTitles();
         const projectTitle = projectTitles[currentProject] || 'Project Gallery';
         magnifiedTitle.textContent = projectTitle;
+        magnifiedImage.alt = projectTitle;
       }
     };
   })();
@@ -2519,7 +2554,7 @@
                 animation: spin 15s linear infinite;
               }
 
-              .orbit-gallery span {
+              .orbit-gallery .orbit-project {
                 position: absolute;
                 top: 50%;
                 left: 50%;
@@ -5187,6 +5222,7 @@ const translations = {
     "project3_description": "Project for the construction of concrete structures for the Jeddah Central Stadium and surrounding buildings\n“In compliance with the policies of the project owner and the main contractor, project images will be shared after the construction works are fully completed. We look forward to sharing the details with you soon.”",
     "project4_description": "Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/110KV",
     "magnifiedProjectTitle": "Project Gallery",
+    gallery_image_label: "Image",
     "contributors_title": "Our Trusted Partners",
     "contributors_subtitle": "Collaborating with industry leaders to deliver exceptional construction solutions",
     "excellence_quality_value": "ISO 9001:2015",
@@ -5388,6 +5424,7 @@ const translations = {
     "project3_description": "مشروع إنشاء الهياكل الخرسانية لاستاد جدة المركزي والمباني المحيطة\n«حرصًا على الالتزام بسياسات مالك المشروع والمقاول الرئيسي، سيتم مشاركة صور المشروع بعد اكتمال أعمال الإنشاء بشكل كامل. نعدكم بعرض التفاصيل قريبًا.»",
     "project4_description": "أعمال الأسفلت لمحطة التحويل الفرعية ينبع 04-BSB-ESF-IWP 380/110 كيلو فولت",
     "magnifiedProjectTitle": "معرض المشاريع",
+    gallery_image_label: "الصورة",
     "contributors_title": "شركاؤنا الموثوقون",
     "contributors_subtitle": "نتعاون مع قادة الصناعة لتقديم حلول إنشائية استثنائية",
     "excellence_quality_value": "ISO 9001:2015",
@@ -5589,6 +5626,7 @@ const translations = {
     "project3_description": "Proyecto para la construcción de estructuras de hormigón para el Estadio Central de Yeda y edificios circundantes\n“De acuerdo con las políticas del propietario del proyecto y el contratista principal, las imágenes del proyecto se compartirán una vez que los trabajos de construcción estén completamente terminados. Esperamos compartir los detalles con ustedes pronto.”",
     "project4_description": "Trabajos de asfalto en la Subestación Yanbu04-BSB-ESF-IWP 380/110KV",
     "magnifiedProjectTitle": "Galería de Proyectos",
+    gallery_image_label: "Imagen",
     "contributors_title": "Nuestros Socios de Confianza",
     "contributors_subtitle": "Colaborando con líderes de la industria para ofrecer soluciones de construcción excepcionales",
     "excellence_quality_value": "ISO 9001:2015",
@@ -5790,6 +5828,7 @@ const translations = {
     "project3_description": "吉达中央体育场及周边建筑混凝土结构建设项目\n“根据项目业主和总承包商的政策，项目图片将在建设工作全部完成后分享。我们期待很快与您分享详细信息。”",
     "project4_description": "延布04-BSB-ESF-IWP 380/110KV变电站沥青工程",
     "magnifiedProjectTitle": "项目图库",
+    gallery_image_label: "图片",
     "contributors_title": "我们的信任伙伴",
     "contributors_subtitle": "与行业领导者合作，提供卓越的建筑解决方案",
     "excellence_quality_value": "ISO 9001:2015",
