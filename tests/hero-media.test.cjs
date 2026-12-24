@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const block=html.slice(html.indexOf('// Select one hero media resource.'),html.indexOf('// Initialize when page loads',html.indexOf('// Select one hero media resource.')));
+const hero=html.replace(/<!--[\s\S]*?-->/g,'').match(/<div class="fullscreen-bg" aria-hidden="true">[\s\S]*?<\/div>/)[0];
+assert.equal((hero.match(/<video\b/g)||[]).length,1);
+assert.match(hero,/preload="none"/);assert.match(hero,/poster="assets\/bg.jpeg"/);
+assert(!hero.includes('src="assets/bg-home-'));assert(!hero.includes('autoplay'));
+let src=null,loads=0,plays=0,pauses=0;
+const video={paused:true,getAttribute:k=>src,setAttribute:(k,v)=>src=v,load:()=>loads++,pause(){pauses++;this.paused=true},play(){plays++;this.paused=false;return Promise.resolve()}};
+const ctx={document:{getElementById:()=>video},console};vm.createContext(ctx);
+vm.runInContext(block+"\nswitchHeroVideo('en');",ctx);assert.equal(src,'assets/bg-home-en.mp4');assert.equal(loads,1);assert.equal(plays,1);
+vm.runInContext("switchHeroVideo('es');switchHeroVideo('zh');",ctx);assert.equal(loads,1);assert.equal(plays,1);
+vm.runInContext("switchHeroVideo('ar');",ctx);assert.equal(src,'assets/bg-home-ar.mp4');assert.equal(loads,2);assert.equal(pauses,2);
+vm.runInContext("switchHeroVideo('unknown');",ctx);assert.equal(src,'assets/bg-home-en.mp4');assert.equal(loads,3);
+console.log('ALTC hero: one poster-backed video, no eager sources, locale fallback, no reload for shared sources PASS');
