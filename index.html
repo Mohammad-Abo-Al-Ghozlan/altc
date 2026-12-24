@@ -3563,6 +3563,73 @@
       </script>
     </section>
 
+    <!-- Services overview: categories derived from the existing project evidence. -->
+    <section id="services" class="service-overview" aria-labelledby="services-heading">
+      <div class="container">
+        <h2 id="services-heading" class="contributors-title" data-translate="services_title">Our Services</h2>
+        <div class="service-overview-grid">
+          <article class="service-overview-card">
+            <h3 data-translate="service_concrete">Concrete works</h3>
+            <p data-translate="project1_description">Execution of concrete works for model buildings in The Line Neom project</p>
+          </article>
+          <article class="service-overview-card">
+            <h3 data-translate="service_water">Water and sewage networks</h3>
+            <p data-translate="project2_description">Infrastructure works - Water and sewage networks works</p>
+          </article>
+          <article class="service-overview-card">
+            <h3 data-translate="service_asphalt">Asphalt works</h3>
+            <p data-translate="project4_description">Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/110KV</p>
+          </article>
+        </div>
+        <a class="service-overview-link" href="#projects" data-translate="hero_projects">Projects</a>
+      </div>
+    </section>
+    <style>
+      .service-overview {
+        background: var(--dark-bg);
+        color: var(--primary-color);
+        padding: clamp(3rem, 7vw, 6rem) 0;
+        scroll-margin-top: 6rem;
+        text-align: center;
+      }
+      .service-overview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+        gap: 1.25rem;
+        margin: 2rem 0;
+      }
+      .service-overview-card {
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 180, 0, 0.24);
+        border-radius: 14px;
+        padding: clamp(1.25rem, 3vw, 2rem);
+        text-align: start;
+      }
+      .service-overview-card h3 {
+        color: var(--accent-color);
+        font-size: clamp(1.15rem, 2vw, 1.5rem);
+        margin-bottom: 0.75rem;
+      }
+      .service-overview-card p {
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        margin: 0;
+      }
+      .service-overview-link {
+        display: inline-block;
+        color: var(--accent-color);
+        border: 1px solid var(--accent-color);
+        padding: 0.7rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+      }
+      .service-overview-link:hover,
+      .service-overview-link:focus-visible {
+        background-color: var(--accent-color);
+        color: var(--dark-bg);
+      }
+    </style>
+
     <!-- Stats Section -->
     <!-- <section
       id="stats"
@@ -5088,6 +5155,9 @@ const translations = {
     "hero_learn_more": "Learn More",
     "projects_title": "Our Projects",
     "services_title": "Our Services",
+    service_concrete: "Concrete works",
+    service_water: "Water and sewage networks",
+    service_asphalt: "Asphalt works",
     "stats_title": "Our Statistics",
     "gallery_title": "Project Gallery",
     "gallery_click": "Click on any image to view it in magnified view",
@@ -5286,6 +5356,9 @@ const translations = {
     "hero_learn_more": "اعرف المزيد",
     "projects_title": "مشاريعنا",
     "services_title": "خدماتنا",
+    service_concrete: "أعمال الخرسانة",
+    service_water: "شبكات المياه والصرف الصحي",
+    service_asphalt: "أعمال الأسفلت",
     "stats_title": "إحصائياتنا",
     "gallery_title": "معرض المشاريع",
     "gallery_click": "انقر على أي صورة لعرضها بحجم مكبر",
@@ -5484,6 +5557,9 @@ const translations = {
     "hero_learn_more": "Saber Más",
     "projects_title": "Nuestros Proyectos",
     "services_title": "Nuestros Servicios",
+    service_concrete: "Trabajos de hormigón",
+    service_water: "Redes de agua y alcantarillado",
+    service_asphalt: "Trabajos de asfalto",
     "stats_title": "Nuestras Estadísticas",
     "gallery_title": "Galería de Proyectos",
     "gallery_click": "Haz clic en cualquier imagen para verla ampliada",
@@ -5682,6 +5758,9 @@ const translations = {
     hero_learn_more: "了解更多",
     projects_title: "我们的项目",
     services_title: "我们的服务",
+    service_concrete: "混凝土工程",
+    service_water: "供水和污水管网工程",
+    service_asphalt: "沥青工程",
     stats_title: "我们的数据",
     gallery_title: "项目图库",
     gallery_click: "点击任意图片查看放大视图",

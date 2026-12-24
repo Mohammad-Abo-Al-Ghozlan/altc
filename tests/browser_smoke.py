@@ -52,7 +52,7 @@ def run():
                         toggler = page.locator(".navbar-toggler")
                         toggler.click()
                         expect(page.locator("#navbarNav")).to_have_class(re.compile(r"\bshow\b"))
-                        page.locator('.navbar-nav a[href="#about"]').click()
+                        page.locator('.navbar-nav a[href="#services"]').click()
                         expect(page.locator("#navbarNav")).not_to_have_class(re.compile(r"\b(?:show|collapsing)\b"))
                         toggler.click()
                     for locale in ["ar", "es", "zh", "en"]:
@@ -63,6 +63,8 @@ def run():
                         page.locator(f'.lang-select[data-lang="{locale}"]').click()
                         expect(page.locator("html")).to_have_attribute("lang", locale)
                         expect(page.locator("html")).to_have_attribute("dir", "rtl" if locale == "ar" else "ltr")
+                    expect(page.locator("#services")).to_have_count(1)
+                    expect(page.locator("#services .service-overview-card")).to_have_count(3)
                     # Dispatch to the moving orbit thumbnail to test its browser handler without a timing-sensitive pointer.
                     page.locator('.orbit-gallery img[data-project="water"]').dispatch_event("click")
                     expect(page.locator("#magnified-gallery")).to_be_visible()
