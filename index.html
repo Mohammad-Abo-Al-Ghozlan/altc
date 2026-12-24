@@ -3515,13 +3515,17 @@
               slide.addEventListener("click", () => this.setActiveSlide(index));
             });
 
-            this.prevBtn.addEventListener("click", () => this.previousSlide());
-            this.nextBtn.addEventListener("click", () => this.nextSlide());
+            // The optional arrow controls are not present in the current design.
+            this.prevBtn?.addEventListener("click", () => this.previousSlide());
+            this.nextBtn?.addEventListener("click", () => this.nextSlide());
 
-            document.addEventListener("keydown", (e) => {
-              if (e.key === "ArrowLeft") this.previousSlide();
-              if (e.key === "ArrowRight") this.nextSlide();
-            });
+            // Never capture global arrow keys from unrelated page controls.
+            if (this.prevBtn && this.nextBtn) {
+              this.prevBtn.parentElement.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowLeft") this.previousSlide();
+                if (event.key === "ArrowRight") this.nextSlide();
+              });
+            }
           }
 
           setActiveSlide(index) {

@@ -45,7 +45,7 @@ def run():
                     context.route("**/*", route_request)
                     page = context.new_page()
                     errors = []
-                    page.on("pageerror", lambda error: errors.append(str(error)))
+                    page.on("pageerror", lambda error: errors.append(getattr(error, "stack", None) or str(error)))
                     page.goto(origin + "/", wait_until="domcontentloaded")
                     expect(page.locator("html")).to_have_attribute("lang", "en")
                     if size["width"] == 390:
@@ -53,7 +53,7 @@ def run():
                         toggler.click()
                         expect(page.locator("#navbarNav")).to_have_class(re.compile(r"\bshow\b"))
                         page.locator('.navbar-nav a[href="#about"]').click()
-                        expect(page.locator("#navbarNav")).not_to_have_class(re.compile(r"\bshow\b"))
+                        expect(page.locator("#navbarNav")).not_to_have_class(re.compile(r"\b(?:show|collapsing)\b"))
                         toggler.click()
                     for locale in ["ar", "es", "zh", "en"]:
                         # Mobile menu closes when a language is selected.
