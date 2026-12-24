@@ -1065,19 +1065,8 @@
     }
   }
 </style> -->
-<div class="fullscreen-bg">
-  <video id="hero-video-en" class="lang-video" data-lang="en" autoplay muted loop playsinline>
-    <source src="assets/bg-home-en.mp4" type="video/mp4">
-  </video>
-  <video id="hero-video-ar" class="lang-video" data-lang="ar" autoplay muted loop playsinline>
-    <source src="assets/bg-home-ar.mp4" type="video/mp4">
-  </video>
-  <video id="hero-video-es" class="lang-video" data-lang="es" autoplay muted loop playsinline>
-    <source src="assets/bg-home-en.mp4" type="video/mp4">
-  </video>
-  <video id="hero-video-zh" class="lang-video" data-lang="zh" autoplay muted loop playsinline>
-    <source src="assets/bg-home-en.mp4" type="video/mp4">
-  </video>
+<div class="fullscreen-bg" aria-hidden="true">
+  <video id="hero-video" class="lang-video" poster="assets/bg.jpeg" muted loop playsinline preload="none"></video>
 </div>
 
 <style>
@@ -1094,14 +1083,10 @@
   height: 100%;
   object-fit: cover;
   opacity: 0.6;
-  display: none; /* Hide all by default */
+  display: block; /* The selected-language video shares one element. */
   position: absolute;
   top: 0;
   left: 0;
-}
-
-.lang-video.active {
-  display: block; /* Show only the active one */
 }
 </style>
 
@@ -5991,34 +5976,22 @@ function setLanguage(lang) {
   }
 }
 
-// Function to switch hero video based on language
+// Select one hero media resource. Spanish and Chinese reuse the existing English video.
 function switchHeroVideo(lang) {
-  // Hide all videos
-  document.querySelectorAll('.lang-video').forEach(video => {
-    video.classList.remove('active');
+  const video = document.getElementById('hero-video');
+  if (!video) return;
+
+  const source = lang === 'ar' ? 'assets/bg-home-ar.mp4' : 'assets/bg-home-en.mp4';
+  if (video.getAttribute('src') !== source) {
     video.pause();
-  });
-  
-  // Show the video for the current language
-  const targetVideo = document.querySelector(`.lang-video[data-lang="${lang}"]`);
-  if (targetVideo) {
-    targetVideo.classList.add('active');
-    
-    // Restart video playback
-    targetVideo.currentTime = 0;
-    targetVideo.play().catch(e => {
-      console.log('Video autoplay prevented:', e);
+    video.setAttribute('src', source);
+    video.load();
+  }
+  // A language change sharing the same source does not restart decoding.
+  if (video.paused) {
+    video.play().catch(error => {
+      console.log('Video autoplay prevented:', error);
     });
-  } else {
-    // Fallback to English video
-    const fallbackVideo = document.querySelector('.lang-video[data-lang="en"]');
-    if (fallbackVideo) {
-      fallbackVideo.classList.add('active');
-      fallbackVideo.currentTime = 0;
-      fallbackVideo.play().catch(e => {
-        console.log('Fallback video autoplay prevented:', e);
-      });
-    }
   }
 }
 

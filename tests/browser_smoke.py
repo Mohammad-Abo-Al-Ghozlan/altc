@@ -48,6 +48,10 @@ def run():
                     page.on("pageerror", lambda error: errors.append(getattr(error, "stack", None) or str(error)))
                     page.goto(origin + "/", wait_until="domcontentloaded")
                     expect(page.locator("html")).to_have_attribute("lang", "en")
+                    expect(page.locator("#hero .lang-video")).to_have_count(1)
+                    expect(page.locator("#hero-video")).to_have_attribute("poster", "assets/bg.jpeg")
+                    expect(page.locator("#hero-video")).to_have_attribute("src", "assets/bg-home-en.mp4")
+
                     if size["width"] == 390:
                         toggler = page.locator(".navbar-toggler")
                         toggler.click()
@@ -63,6 +67,9 @@ def run():
                         page.locator(f'.lang-select[data-lang="{locale}"]').click()
                         expect(page.locator("html")).to_have_attribute("lang", locale)
                         expect(page.locator("html")).to_have_attribute("dir", "rtl" if locale == "ar" else "ltr")
+                        expect(page.locator("#hero-video")).to_have_attribute("src", "assets/bg-home-ar.mp4" if locale == "ar" else "assets/bg-home-en.mp4")
+                        expect(page.locator("#hero .lang-video")).to_have_count(1)
+
                     expect(page.locator("#services")).to_have_count(1)
                     expect(page.locator("#services .service-overview-card")).to_have_count(3)
                     # Dispatch to the moving orbit thumbnail to test its browser handler without a timing-sensitive pointer.
