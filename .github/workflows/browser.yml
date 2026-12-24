@@ -1,0 +1,32 @@
+name: Browser smoke tests
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the existing pinned Bootstrap dependency
+        run: npm install --prefix "$RUNNER_TEMP/site-browser-deps" --no-save --ignore-scripts bootstrap@5.3.0
+      - name: Install browser test dependency
+        run: python -m pip install playwright==1.62.0
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Run local browser smoke tests
+        env:
+          BROWSER_DEPS: ${{ runner.temp }}/site-browser-deps
+        run: python tests/browser_smoke.py

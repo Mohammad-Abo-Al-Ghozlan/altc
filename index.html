@@ -8,8 +8,7 @@
     <meta name="keywords" content="Afkar Altatweer Contracting Co., Building Excellence, KSA, Construction, Engineering, Architecture">
     <meta name="author" content="Afkar Altatweer Contracting Co.">
     <meta name="robots" content="index, follow">
-    <xhtml:link rel="alternate" hreflang="en" href="https://atcc-ksa.com/" />
-    <xhtml:link rel="alternate" hreflang="ar" href="https://atcc-ksa.com/ar/" />
+    <link rel="canonical" href="https://atcc-ksa.com/" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/atcc-logo-n.png">
     <link rel="icon" type="image/png" sizes="16x16" href="assets/atcc-logo-n.png">
 
@@ -25,9 +24,6 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.min.js"></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -124,14 +120,6 @@
       }
 
       /* 3D Scene Containers */
-      #three-container {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: -1;
-      }
 
       .three-scene {
         position: absolute;
@@ -984,7 +972,6 @@
   </head>
   <body>
     <!-- 3D Background Container -->
-    <!-- <div id="three-container"></div> -->
 
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark">
@@ -3531,13 +3518,17 @@
               slide.addEventListener("click", () => this.setActiveSlide(index));
             });
 
-            this.prevBtn.addEventListener("click", () => this.previousSlide());
-            this.nextBtn.addEventListener("click", () => this.nextSlide());
+            // The optional arrow controls are not present in the current design.
+            this.prevBtn?.addEventListener("click", () => this.previousSlide());
+            this.nextBtn?.addEventListener("click", () => this.nextSlide());
 
-            document.addEventListener("keydown", (e) => {
-              if (e.key === "ArrowLeft") this.previousSlide();
-              if (e.key === "ArrowRight") this.nextSlide();
-            });
+            // Never capture global arrow keys from unrelated page controls.
+            if (this.prevBtn && this.nextBtn) {
+              this.prevBtn.parentElement.addEventListener("keydown", (event) => {
+                if (event.key === "ArrowLeft") this.previousSlide();
+                if (event.key === "ArrowRight") this.nextSlide();
+              });
+            }
           }
 
           setActiveSlide(index) {
@@ -3574,6 +3565,73 @@
         });
       </script>
     </section>
+
+    <!-- Services overview: categories derived from the existing project evidence. -->
+    <section id="services" class="service-overview" aria-labelledby="services-heading">
+      <div class="container">
+        <h2 id="services-heading" class="contributors-title" data-translate="services_title">Our Services</h2>
+        <div class="service-overview-grid">
+          <article class="service-overview-card">
+            <h3 data-translate="service_concrete">Concrete works</h3>
+            <p data-translate="project1_description">Execution of concrete works for model buildings in The Line Neom project</p>
+          </article>
+          <article class="service-overview-card">
+            <h3 data-translate="service_water">Water and sewage networks</h3>
+            <p data-translate="project2_description">Infrastructure works - Water and sewage networks works</p>
+          </article>
+          <article class="service-overview-card">
+            <h3 data-translate="service_asphalt">Asphalt works</h3>
+            <p data-translate="project4_description">Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/110KV</p>
+          </article>
+        </div>
+        <a class="service-overview-link" href="#projects" data-translate="hero_projects">Projects</a>
+      </div>
+    </section>
+    <style>
+      .service-overview {
+        background: var(--dark-bg);
+        color: var(--primary-color);
+        padding: clamp(3rem, 7vw, 6rem) 0;
+        scroll-margin-top: 6rem;
+        text-align: center;
+      }
+      .service-overview-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+        gap: 1.25rem;
+        margin: 2rem 0;
+      }
+      .service-overview-card {
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 180, 0, 0.24);
+        border-radius: 14px;
+        padding: clamp(1.25rem, 3vw, 2rem);
+        text-align: start;
+      }
+      .service-overview-card h3 {
+        color: var(--accent-color);
+        font-size: clamp(1.15rem, 2vw, 1.5rem);
+        margin-bottom: 0.75rem;
+      }
+      .service-overview-card p {
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        margin: 0;
+      }
+      .service-overview-link {
+        display: inline-block;
+        color: var(--accent-color);
+        border: 1px solid var(--accent-color);
+        padding: 0.7rem 1.5rem;
+        border-radius: 8px;
+        text-decoration: none;
+      }
+      .service-overview-link:hover,
+      .service-overview-link:focus-visible {
+        background-color: var(--accent-color);
+        color: var(--dark-bg);
+      }
+    </style>
 
     <!-- Stats Section -->
     <!-- <section
@@ -4848,218 +4906,6 @@ document.addEventListener('DOMContentLoaded', function() {
     <!-- JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-      // Three.js variables
-      let scene, camera, renderer, controls;
-      let currentScene = "hero";
-      let scenes = {};
-
-      // Initialize Three.js
-      function initThreeJS() {
-        // Set up the container
-        const container = document.getElementById("three-container");
-
-        // Create scene
-        scene = new THREE.Scene();
-
-        // Create camera
-        camera = new THREE.PerspectiveCamera(
-          75,
-          window.innerWidth / window.innerHeight,
-          0.1,
-          1000
-        );
-        camera.position.z = 5;
-
-        // Create renderer
-        renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        container.appendChild(renderer.domElement);
-
-        // Create scenes for each section
-        createHeroScene();
-        createAboutScene();
-        createServicesScene();
-        createStatsScene();
-        createProjectsScene();
-        createContactScene();
-
-        // Set initial scene
-        showScene("hero");
-
-        // Handle window resize
-        window.addEventListener("resize", onWindowResize);
-
-        // Start animation loop
-        animate();
-      }
-
-      // Create hero scene
-      function createHeroScene() {
-        const heroScene = new THREE.Scene();
-
-        // Add ambient light
-        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-        heroScene.add(ambientLight);
-
-        // Add directional light
-        const directionalLight = new THREE.DirectionalLight(0xffb400, 1);
-        directionalLight.position.set(5, 5, 5);
-        heroScene.add(directionalLight);
-
-        // Create floating 3D elements
-        const geometry = new THREE.BoxGeometry(1, 1, 1);
-        const material = new THREE.MeshPhongMaterial({
-          color: 0xffb400,
-          emissive: 0x000000,
-          specular: 0xffffff,
-          shininess: 100,
-          transparent: true,
-          opacity: 0.7,
-        });
-
-        // Add multiple floating elements
-        for (let i = 0; i < 15; i++) {
-          const cube = new THREE.Mesh(geometry, material.clone());
-          cube.position.x = (Math.random() - 0.5) * 10;
-          cube.position.y = (Math.random() - 0.5) * 10;
-          cube.position.z = (Math.random() - 0.5) * 10;
-          cube.rotation.x = Math.random() * Math.PI;
-          cube.rotation.y = Math.random() * Math.PI;
-          cube.scale.setScalar(Math.random() * 0.5 + 0.3);
-          heroScene.add(cube);
-
-          // Store animation properties
-          cube.userData = {
-            speed: Math.random() * 0.01 + 0.005,
-            rotationSpeed: {
-              x: Math.random() * 0.02 - 0.01,
-              y: Math.random() * 0.02 - 0.01,
-              z: Math.random() * 0.02 - 0.01,
-            },
-          };
-        }
-
-        scenes.hero = heroScene;
-      }
-
-      // Create about scene
-      function createAboutScene() {
-        const aboutScene = new THREE.Scene();
-
-        // Add lights
-        const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
-        aboutScene.add(ambientLight);
-
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-        directionalLight.position.set(1, 1, 1);
-        aboutScene.add(directionalLight);
-
-        // Create blueprint-like grid
-        const gridHelper = new THREE.GridHelper(20, 20, 0x006c35, 0x444444);
-        gridHelper.rotation.x = Math.PI / 2;
-        aboutScene.add(gridHelper);
-
-        // Create floating text elements (simplified with geometries)
-        const values = [
-          "Quality",
-          "Satisfaction",
-          "Standards",
-          "Leadership",
-          "Innovation",
-        ];
-
-        values.forEach((value, i) => {
-          // Using boxes as placeholders for text geometries
-          const textGeometry = new THREE.BoxGeometry(1.5, 0.2, 0.2);
-          const textMaterial = new THREE.MeshPhongMaterial({
-            color: 0xffb400,
-            emissive: 0x222222,
-            specular: 0xffffff,
-          });
-
-          const textMesh = new THREE.Mesh(textGeometry, textMaterial);
-          textMesh.position.y = i * 1 - 2;
-          textMesh.position.x = -5;
-          textMesh.userData = {
-            originalX: textMesh.position.x,
-            targetX: 0,
-            speed: 0.05,
-          };
-          aboutScene.add(textMesh);
-        });
-
-        scenes.about = aboutScene;
-      }
-
-      // Create other scenes (simplified for brevity)
-      function createServicesScene() {
-        scenes.services = new THREE.Scene();
-        // Add service-related 3D elements
-      }
-
-      function createStatsScene() {
-        scenes.stats = new THREE.Scene();
-        // Add stats-related 3D elements
-      }
-
-      function createProjectsScene() {
-        scenes.projects = new THREE.Scene();
-        // Add projects-related 3D elements
-      }
-
-      function createContactScene() {
-        scenes.contact = new THREE.Scene();
-        // Add contact-related 3D elements
-      }
-
-      // Show specific scene
-      function showScene(sceneName) {
-        currentScene = sceneName;
-        scene = scenes[sceneName];
-      }
-
-      // Handle window resize
-      function onWindowResize() {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }
-
-      // Animation loop
-      function animate() {
-        requestAnimationFrame(animate);
-
-        // Animate based on current scene
-        if (currentScene === "hero" && scenes.hero) {
-          scenes.hero.children.forEach((child) => {
-            if (child.userData && child.userData.speed) {
-              child.rotation.x += child.userData.rotationSpeed.x;
-              child.rotation.y += child.userData.rotationSpeed.y;
-              child.rotation.z += child.userData.rotationSpeed.z;
-
-              // Floating animation
-              child.position.y +=
-                Math.sin(Date.now() * 0.001 * child.userData.speed) * 0.01;
-            }
-          });
-        }
-
-        if (currentScene === "about" && scenes.about) {
-          // Animate text elements
-          scenes.about.children.forEach((child) => {
-            if (child.userData && child.userData.originalX !== undefined) {
-              // Move toward target position
-              child.position.x +=
-                (child.userData.targetX - child.position.x) *
-                child.userData.speed;
-            }
-          });
-        }
-
-        renderer.render(scene, camera);
-      }
-
       // Navbar scroll effect
       window.addEventListener("scroll", function () {
         const navbar = document.querySelector(".navbar");
@@ -5069,18 +4915,6 @@ document.addEventListener('DOMContentLoaded', function() {
           navbar.classList.remove("navbar-scrolled");
         }
 
-        // Change 3D scene based on scroll position
-        const sections = document.querySelectorAll("section");
-        sections.forEach((section) => {
-          const rect = section.getBoundingClientRect();
-          if (
-            rect.top < window.innerHeight / 2 &&
-            rect.bottom > window.innerHeight / 2
-          ) {
-            const sectionId = section.id;
-            showScene(sectionId);
-          }
-        });
       });
 
       // Create particles for hero section
@@ -5199,8 +5033,6 @@ document.addEventListener('DOMContentLoaded', function() {
       // Initialize particles
       createParticles();
 
-      // Initialize Three.js
-      initThreeJS();
     </script>
     <style>
       .service-item {
@@ -5215,72 +5047,6 @@ document.addEventListener('DOMContentLoaded', function() {
         transform: translateZ(50px);
       }
     </style>
-    <script>
-      // Hero scene with advanced effects
-      function createHeroScene() {
-        const heroScene = new THREE.Scene();
-
-        // Lighting
-        const ambient = new THREE.AmbientLight(0xffffff, 0.3);
-        heroScene.add(ambient);
-
-        const spot = new THREE.SpotLight(0xffb400, 2, 50, Math.PI / 6, 0.5);
-        spot.position.set(10, 15, 10);
-        heroScene.add(spot);
-
-        // Particle galaxy
-        const particlesGeometry = new THREE.BufferGeometry();
-        const particlesCount = 2000;
-        const posArray = new Float32Array(particlesCount * 3);
-        for (let i = 0; i < particlesCount * 3; i++) {
-          posArray[i] = (Math.random() - 0.5) * 20;
-        }
-        particlesGeometry.setAttribute(
-          "position",
-          new THREE.BufferAttribute(posArray, 3)
-        );
-
-        const particlesMaterial = new THREE.PointsMaterial({
-          size: 0.05,
-          color: 0xffb400,
-          transparent: true,
-          opacity: 0.7,
-          blending: THREE.AdditiveBlending,
-        });
-
-        const particlesMesh = new THREE.Points(
-          particlesGeometry,
-          particlesMaterial
-        );
-        heroScene.add(particlesMesh);
-
-        // Rotating torus (symbolic construction ring)
-        const torusGeo = new THREE.TorusKnotGeometry(1, 0.3, 100, 16);
-        const torusMat = new THREE.MeshStandardMaterial({
-          color: 0x006c35,
-          metalness: 0.7,
-          roughness: 0.2,
-          emissive: 0x112211,
-        });
-        const torus = new THREE.Mesh(torusGeo, torusMat);
-        heroScene.add(torus);
-
-        // Animate
-        torus.userData = { rotateSpeed: 0.01 };
-        particlesMesh.userData = { rotateSpeed: -0.001 };
-
-        scenes.hero = heroScene;
-      }
-
-      // Animate loop addition
-      if (currentScene === "hero") {
-        scenes.hero.traverse((obj) => {
-          if (obj.userData.rotateSpeed) {
-            obj.rotation.y += obj.userData.rotateSpeed;
-          }
-        });
-      }
-    </script>
   
 <script>
 // Complete translations object with all 4 languages
@@ -5392,6 +5158,9 @@ const translations = {
     "hero_learn_more": "Learn More",
     "projects_title": "Our Projects",
     "services_title": "Our Services",
+    service_concrete: "Concrete works",
+    service_water: "Water and sewage networks",
+    service_asphalt: "Asphalt works",
     "stats_title": "Our Statistics",
     "gallery_title": "Project Gallery",
     "gallery_click": "Click on any image to view it in magnified view",
@@ -5590,6 +5359,9 @@ const translations = {
     "hero_learn_more": "اعرف المزيد",
     "projects_title": "مشاريعنا",
     "services_title": "خدماتنا",
+    service_concrete: "أعمال الخرسانة",
+    service_water: "شبكات المياه والصرف الصحي",
+    service_asphalt: "أعمال الأسفلت",
     "stats_title": "إحصائياتنا",
     "gallery_title": "معرض المشاريع",
     "gallery_click": "انقر على أي صورة لعرضها بحجم مكبر",
@@ -5788,6 +5560,9 @@ const translations = {
     "hero_learn_more": "Saber Más",
     "projects_title": "Nuestros Proyectos",
     "services_title": "Nuestros Servicios",
+    service_concrete: "Trabajos de hormigón",
+    service_water: "Redes de agua y alcantarillado",
+    service_asphalt: "Trabajos de asfalto",
     "stats_title": "Nuestras Estadísticas",
     "gallery_title": "Galería de Proyectos",
     "gallery_click": "Haz clic en cualquier imagen para verla ampliada",
@@ -5986,6 +5761,9 @@ const translations = {
     hero_learn_more: "了解更多",
     projects_title: "我们的项目",
     services_title: "我们的服务",
+    service_concrete: "混凝土工程",
+    service_water: "供水和污水管网工程",
+    service_asphalt: "沥青工程",
     stats_title: "我们的数据",
     gallery_title: "项目图库",
     gallery_click: "点击任意图片查看放大视图",
