@@ -12,7 +12,6 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://atcc-ksa.com/ar/" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/atcc-logo-n.png">
     <link rel="icon" type="image/png" sizes="16x16" href="assets/atcc-logo-n.png">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
@@ -29,7 +28,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.min.js"></script>
-    <link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -1451,7 +1449,7 @@
               <span class="button-text"
                 ><a
                   href="#contact"
-                  style="text-decoration: none; color: inherit" data-translate="hero.learnMoreBtn"
+                  style="text-decoration: none; color: inherit" data-translate="hero_learn_more"
                   >Learn More</a
                 ></span
               >
@@ -2004,13 +2002,13 @@
       <img src="assets/STRUCTURE CONCRETE WORKS FOR JEDDAH  CENTERAL STADIUM AND SURROUNDING VILLAGES/main.jpeg" alt="Jeddah Stadium Project" data-project="jeddah">
     </span>
     <span style="--i: 4">
-      <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/new9.jpeg" alt="The Line Project" data-project="theline">
+      <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/new9.jpeg" alt="Yanbu Asphalt Work Project" data-project="asphaltDetail">
     </span>
     <span style="--i: 5">
       <img src="assets/Water and sewage networks works/mainnew.jpeg" alt="Water Networks Project" data-project="water">
     </span>
     <span style="--i: 6">
-      <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/main.jpg" alt="General Project" data-project="general">
+      <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/main.jpg" alt="Yanbu Asphalt Work Project, Part 2" data-project="asphaltPhase2">
     </span>
   </div>
 
@@ -2029,7 +2027,7 @@
       "/>
     </div>
     
-    <h3 id="magnified-project-title" data-translate="hero.magnifiedProjectTitle" style="
+    <h3 id="magnified-project-title" data-translate="magnifiedProjectTitle" style="
       text-align: center;
       color: #d4af37;
       margin-bottom: 20px;
@@ -2296,14 +2294,8 @@
       ],
       jeddah: [
         'assets/STRUCTURE CONCRETE WORKS FOR JEDDAH  CENTERAL STADIUM AND SURROUNDING VILLAGES/main.jpeg',
-        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw3.jpeg',
-        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw5.jpeg',
-        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw6.jpeg',
-        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw7.jpeg',
-        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw9.jpeg',
-        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw10.jpeg',
       ],
-      theline: [
+      asphaltDetail: [
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/new2.jpeg',
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/new3.jpeg',
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/new4.jpeg',
@@ -2350,7 +2342,7 @@
         'assets/Water and sewage networks works/new14.jpeg',
         'assets/Water and sewage networks works/new15.jpeg',
       ],
-      general: [
+      asphaltPhase2: [
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/main.jpg',
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw1.jpeg',
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw2.jpeg',
@@ -2360,6 +2352,12 @@
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw12.jpeg',
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw13.jpeg',
         'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw14.jpeg',
+        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw3.jpeg',
+        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw5.jpeg',
+        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw6.jpeg',
+        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw7.jpeg',
+        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw9.jpeg',
+        'assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380 part2/niw10.jpeg',
       ]
     };
     
@@ -2386,12 +2384,12 @@
       const trans = translations[currentLang] || translations.en;
       
       return {
-        asphalt: trans.project3_description || 'Default title',
+        asphalt: trans.project4_description || 'Default title',
         neom: trans.project1_description || 'Default title',
-        jeddah: trans.project4_description || 'Default title',
-        theline: trans.project1_description || 'Default title',
+        jeddah: trans.project3_description || 'Default title',
+        asphaltDetail: trans.project4_description || 'Default title',
         water: trans.project2_description || 'Default title',
-        general: trans.project4_description || 'Default title'
+        asphaltPhase2: trans.project4_description || 'Default title'
       };
     }
     
@@ -4661,21 +4659,21 @@ document.addEventListener('DOMContentLoaded', function() {
           <span class="heading" data-translate="contact_title">Contact Us</span>
         
           <div class="form-group col-12">
-            <input class="form-input" required type="text" />
-            <label data-translate="contact_name">Name</label>
+            <input class="form-input" id="contact-name" required type="text" autocomplete="name" />
+            <label for="contact-name" data-translate="contact_name">Name</label>
           </div>
       
           <div class="form-group col-12">
-            <input class="form-input" required type="email" />
-            <label data-translate="contact_email">Email</label>
+            <input class="form-input" id="contact-email" required type="email" autocomplete="email" />
+            <label for="contact-email" data-translate="contact_email">Email</label>
           </div>
       
           <div class="form-group col-12">
-            <textarea class="form-input" rows="5" required></textarea>
-            <label data-translate="contact_message">Message</label>
+            <textarea class="form-input" id="contact-message" rows="5" required></textarea>
+            <label for="contact-message" data-translate="contact_message">Message</label>
           </div>
       
-          <button class="conbtn" data-translate="contact_button">Send Message</button>
+          <button type="submit" class="conbtn" data-translate="contact_submit">Send Message</button>
         </form>
       </div>
     </section>
@@ -6027,7 +6025,7 @@ const translations = {
     "project1_description": "执行Neom线项目模型建筑的混凝土工程",
     "project2_description": "基础设施工程 - 供水和污水管网工程",
     "project3_description": "吉达中央体育场及周边建筑混凝土结构建设项目\n“根据项目业主和总承包商的政策，项目图片将在建设工作全部完成后分享。我们期待很快与您分享详细信息。”",
-    "project2_description": "延布04-BSB-ESF-IWP 380/110KV变电站沥青工程",
+    "project4_description": "延布04-BSB-ESF-IWP 380/110KV变电站沥青工程",
     "magnifiedProjectTitle": "项目图库",
     "contributors_title": "我们的信任伙伴",
     "contributors_subtitle": "与行业领导者合作，提供卓越的建筑解决方案",
@@ -6085,6 +6083,27 @@ const translations = {
   }
 };
 
+// Persist locale on a best-effort basis; storage may be blocked or unavailable.
+function normalizeLanguage(lang) {
+  return typeof lang === 'string' && Object.prototype.hasOwnProperty.call(translations, lang) ? lang : 'en';
+}
+
+function readPreferredLanguage() {
+  try {
+    return normalizeLanguage(window.localStorage.getItem('preferred-language'));
+  } catch {
+    return 'en';
+  }
+}
+
+function persistLanguage(lang) {
+  try {
+    window.localStorage.setItem('preferred-language', normalizeLanguage(lang));
+  } catch {
+    // Language switching still works for the current page without persistence.
+  }
+}
+
 // Simple translation function
 function setLanguageOLD(lang) {
   console.log('Setting language to:', lang);
@@ -6135,16 +6154,12 @@ function setLanguageOLD(lang) {
   }
   
   // Store language preference
-  localStorage.setItem('preferred-language', lang);
+  persistLanguage(lang);
 }
 
 function setLanguage(lang) {
+  lang = normalizeLanguage(lang);
   console.log('Setting language to:', lang);
-  
-  if (!translations[lang]) {
-    console.error('Language not found:', lang);
-    return;
-  }
   
   // Set RTL for Arabic only, LTR for others
   if (lang === 'ar') {
@@ -6202,7 +6217,7 @@ function setLanguage(lang) {
   }
   
   // Store preference
-  localStorage.setItem('preferred-language', lang);
+  persistLanguage(lang);
   
   // Force layout update for RTL
   if (lang === 'ar') {
@@ -6246,7 +6261,7 @@ document.addEventListener('DOMContentLoaded', function() {
   console.log('Language system initialized');
   
   // Set default language from localStorage or default to English
-  const savedLang = localStorage.getItem('preferred-language') || 'en';
+  const savedLang = readPreferredLanguage();
   setLanguage(savedLang);
   
   // Add click handlers to language dropdown items
@@ -6314,6 +6329,4 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 </body>
-</html>
-
 </html>
