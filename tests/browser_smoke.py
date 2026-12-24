@@ -1,0 +1,95 @@
+"""Exercise actual browser DOM, language selection, navigation and galleries locally."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+import os
+import re
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+BOOTSTRAP = Path(os.environ["BROWSER_DEPS"]) / "node_modules/bootstrap/dist"
+DEPENDENCIES = {
+    "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css": (BOOTSTRAP / "css/bootstrap.min.css", "text/css"),
+    "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js": (BOOTSTRAP / "js/bootstrap.bundle.min.js", "application/javascript"),
+}
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+
+def run():
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(ROOT))) as server:
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        origin = f"http://127.0.0.1:{server.server_port}"
+
+        def route_request(route):
+            url = route.request.url
+            if url.startswith(origin + "/"):
+                route.continue_()
+            elif url in DEPENDENCIES:
+                asset, content_type = DEPENDENCIES[url]
+                route.fulfill(path=str(asset), content_type=content_type)
+            else:
+                route.abort()
+
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch(headless=True)
+                for size in [{"width": 1440, "height": 900}, {"width": 390, "height": 844}]:
+                    context = browser.new_context(viewport=size, reduced_motion="reduce")
+                    # Serve the exact existing Bootstrap version locally; block every other external request.
+                    context.route("**/*", route_request)
+                    page = context.new_page()
+                    errors = []
+                    page.on("pageerror", lambda error: errors.append(getattr(error, "stack", None) or str(error)))
+                    page.goto(origin + "/", wait_until="domcontentloaded")
+                    expect(page.locator("html")).to_have_attribute("lang", "en")
+                    expect(page.locator("#hero .lang-video")).to_have_count(1)
+                    expect(page.locator("#hero-video")).to_have_attribute("poster", "assets/bg.jpeg")
+                    expect(page.locator("#hero-video")).to_have_attribute("src", "assets/bg-home-en.mp4")
+
+                    if size["width"] == 390:
+                        toggler = page.locator(".navbar-toggler")
+                        toggler.click()
+                        expect(page.locator("#navbarNav")).to_have_class(re.compile(r"\bshow\b"))
+                        page.locator('.navbar-nav a[href="#services"]').click()
+                        expect(page.locator("#navbarNav")).not_to_have_class(re.compile(r"\b(?:show|collapsing)\b"))
+                        toggler.click()
+                    for locale in ["ar", "es", "zh", "en"]:
+                        # Mobile menu closes when a language is selected.
+                        if size["width"] == 390 and not page.locator("#languageDropdown").is_visible():
+                            toggler.click()
+                        page.locator("#languageDropdown").click()
+                        page.locator(f'.lang-select[data-lang="{locale}"]').click()
+                        expect(page.locator("html")).to_have_attribute("lang", locale)
+                        expect(page.locator("html")).to_have_attribute("dir", "rtl" if locale == "ar" else "ltr")
+                        expect(page.locator("#hero-video")).to_have_attribute("src", "assets/bg-home-ar.mp4" if locale == "ar" else "assets/bg-home-en.mp4")
+                        expect(page.locator("#hero .lang-video")).to_have_count(1)
+
+                    expect(page.locator("#services")).to_have_count(1)
+                    expect(page.locator("#services .service-overview-card")).to_have_count(3)
+                    # Dispatch to the moving orbit thumbnail to test its browser handler without a timing-sensitive pointer.
+                    page.locator('.orbit-gallery img[data-project="water"]').dispatch_event("click")
+                    expect(page.locator("#magnified-gallery")).to_be_visible()
+                    expect(page.locator("#magnified-project-title")).to_contain_text("Water and sewage")
+                    expect(page.locator("#magnified-image")).to_have_attribute("src", re.compile(r"Water and sewage networks works/"))
+                    page.locator("#close-magnified").click()
+                    expect(page.locator("#magnified-gallery")).to_be_hidden()
+                    assert not page.locator("form.form").evaluate("(form) => form.checkValidity()")
+                    assert not errors, f"{size}: unexpected JS errors: {errors}"
+                    page.goto(origin + "/landing-page.html", wait_until="domcontentloaded")
+                    expect(page.locator('a[download][href="assets/Afkar_Al_Tatweer_Profile.pdf"]')).to_have_count(1)
+                    context.close()
+                    print(f"ALTC browser smoke passed at {size['width']}px")
+                browser.close()
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+if __name__ == "__main__":
+    run()
