@@ -4656,21 +4656,21 @@ document.addEventListener('DOMContentLoaded', function() {
           <span class="heading" data-translate="contact_title">Contact Us</span>
         
           <div class="form-group col-12">
-            <input class="form-input" required type="text" />
-            <label data-translate="contact_name">Name</label>
+            <input class="form-input" id="contact-name" required type="text" autocomplete="name" />
+            <label for="contact-name" data-translate="contact_name">Name</label>
           </div>
       
           <div class="form-group col-12">
-            <input class="form-input" required type="email" />
-            <label data-translate="contact_email">Email</label>
+            <input class="form-input" id="contact-email" required type="email" autocomplete="email" />
+            <label for="contact-email" data-translate="contact_email">Email</label>
           </div>
       
           <div class="form-group col-12">
-            <textarea class="form-input" rows="5" required></textarea>
-            <label data-translate="contact_message">Message</label>
+            <textarea class="form-input" id="contact-message" rows="5" required></textarea>
+            <label for="contact-message" data-translate="contact_message">Message</label>
           </div>
       
-          <button class="conbtn" data-translate="contact_button">Send Message</button>
+          <button type="submit" class="conbtn" data-translate="contact_button">Send Message</button>
         </form>
       </div>
     </section>
