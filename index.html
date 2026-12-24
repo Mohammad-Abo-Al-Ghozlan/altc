@@ -1020,10 +1020,10 @@
                 🌐 Language
               </a>
               <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
-                <li><a class="dropdown-item lang-select" data-lang="en" href="#" data-translate="lang_en">English</a></li>
-                <li><a class="dropdown-item lang-select" data-lang="ar" href="#" data-translate="lang_ar">العربية</a></li>
-                 <li><a class="dropdown-item lang-select" data-lang="es" href="#" data-translate="lang_es">Español</a></li>
-                 <li><a class="dropdown-item lang-select" data-lang="zh" href="#" data-translate="lang_zh">中文</a></li>
+                <li><a class="dropdown-item lang-select" data-lang="en" href="?lang=en" data-translate="lang_en">English</a></li>
+                <li><a class="dropdown-item lang-select" data-lang="ar" href="?lang=ar" data-translate="lang_ar">العربية</a></li>
+                 <li><a class="dropdown-item lang-select" data-lang="es" href="?lang=es" data-translate="lang_es">Español</a></li>
+                 <li><a class="dropdown-item lang-select" data-lang="zh" href="?lang=zh" data-translate="lang_zh">中文</a></li>
               </ul>
             </li>
             <style>
@@ -5925,8 +5925,12 @@ const translations = {
 };
 
 // Persist locale on a best-effort basis; storage may be blocked or unavailable.
+function isSupportedLanguage(lang) {
+  return typeof lang === 'string' && Object.prototype.hasOwnProperty.call(translations, lang);
+}
+
 function normalizeLanguage(lang) {
-  return typeof lang === 'string' && Object.prototype.hasOwnProperty.call(translations, lang) ? lang : 'en';
+  return isSupportedLanguage(lang) ? lang : 'en';
 }
 
 function readPreferredLanguage() {
@@ -5945,57 +5949,28 @@ function persistLanguage(lang) {
   }
 }
 
-// Simple translation function
-function setLanguageOLD(lang) {
-  console.log('Setting language to:', lang);
-  
-  if (!translations[lang]) {
-    console.error('Language not found:', lang);
-    return;
-  }
-  
-  // Set document direction
-  if (lang === 'ar') {
-    document.documentElement.dir = 'rtl';
-    document.body.style.textAlign = 'right';
-    document.body.style.fontFamily = "'Tahoma', 'Arial', sans-serif";
-  } else {
-    document.documentElement.dir = 'ltr';
-    document.body.style.textAlign = 'left';
-    document.body.style.fontFamily = "'Playfair Display', 'Montserrat', sans-serif";
-  }
-  
-  document.documentElement.lang = lang;
-  
-  // Update all translatable elements
-  const elements = document.querySelectorAll('[data-translate]');
-  console.log('Found', elements.length, 'elements to translate');
-  
-  elements.forEach(element => {
-    const key = element.getAttribute('data-translate');
-    const translation = translations[lang][key];
-    
-    if (translation !== undefined) {
-      element.textContent = translation;
-    } else {
-      console.warn('Missing translation for key:', key, 'in language:', lang);
-    }
+// A shared URL controls the language without removing section fragments or other parameters.
+function languageFromLocation(href, state) {
+  const lang = new URL(href).searchParams.get('lang');
+  if (isSupportedLanguage(lang)) return lang;
+  if (isSupportedLanguage(state?.altcLocale)) return state.altcLocale;
+  return readPreferredLanguage();
+}
+
+function urlForLanguage(lang, href) {
+  const url = new URL(href);
+  url.searchParams.set('lang', normalizeLanguage(lang));
+  return url.href;
+}
+
+function updateLanguageLinks() {
+  const current = document.documentElement.lang;
+  document.querySelectorAll('.lang-select').forEach(link => {
+    const lang = link.dataset.lang;
+    link.href = urlForLanguage(lang, window.location.href);
+    if (lang === current) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
-  
-  // Update dropdown button text with flag
-  const dropdownBtn = document.querySelector('#languageDropdown');
-  if (dropdownBtn) {
-    const flags = {
-      'en': '🇺🇸',
-      'ar': '🇸🇦', 
-      'es': '🇪🇸',
-      'zh': '🇨🇳'
-    };
-    dropdownBtn.innerHTML = `${flags[lang] || '🌐'} ${translations[lang].language_label}`;
-  }
-  
-  // Store language preference
-  persistLanguage(lang);
 }
 
 function setLanguage(lang) {
@@ -6063,10 +6038,9 @@ function setLanguage(lang) {
   // Store preference
   persistLanguage(lang);
   
-  // Force layout update for RTL
-  if (lang === 'ar') {
-    document.body.style.fontFamily = "'Tahoma', 'Arial', sans-serif";
-  }
+  // Clear the previous inline Arabic font on return to a left-to-right locale.
+  document.body.style.fontFamily = lang === 'ar' ? "'Tahoma', 'Arial', sans-serif" : '';
+  updateLanguageLinks();
 }
 
 // Select one hero media resource. Spanish and Chinese reuse the existing English video.
@@ -6108,35 +6082,37 @@ function updateDecorativeMotion() {
 }
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', updateDecorativeMotion);
 
-// Initialize when page loads
+// Initialize the locale from an explicit URL, then navigation history, then storage.
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('Language system initialized');
-  
-  // Set default language from localStorage or default to English
-  const savedLang = readPreferredLanguage();
-  setLanguage(savedLang);
+  const initialLanguage = languageFromLocation(window.location.href, window.history.state);
+  // Save the initial entry's locale without rewriting the public canonical URL.
+  try {
+    window.history.replaceState({ ...window.history.state, altcLocale: initialLanguage }, '', window.location.href);
+  } catch {
+    // The page remains usable when history updates are blocked.
+  }
+  setLanguage(initialLanguage);
   updateDecorativeMotion();
-  
-  // Add click handlers to language dropdown items
+
   document.querySelectorAll('.lang-select').forEach(link => {
-    link.addEventListener('click', function(e) {
-      e.preventDefault();
-      const lang = this.getAttribute('data-lang');
-      console.log('Language selected:', lang);
+    link.addEventListener('click', function(event) {
+      // A real href also supports opening this locale in a new tab.
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const lang = normalizeLanguage(this.dataset.lang);
+      if (lang !== document.documentElement.lang) {
+        try {
+          window.history.pushState({ ...window.history.state, altcLocale: lang }, '', urlForLanguage(lang, window.location.href));
+        } catch {
+          // Keep the in-page language switch working even if history is blocked.
+        }
+      }
       setLanguage(lang);
     });
   });
-  
-  // Test: Force refresh to see if translations work
-  setTimeout(() => {
-    console.log('Testing translation system...');
-    const testElement = document.querySelector('[data-translate="nav_home"]');
-    if (testElement) {
-      console.log('Test element found:', testElement.textContent);
-    }
-  }, 100);
+  window.addEventListener('popstate', () => setLanguage(languageFromLocation(window.location.href, window.history.state)));
+  window.addEventListener('hashchange', updateLanguageLinks);
 });
-
 
 // Closing navbar
 // Navbar collapse handler

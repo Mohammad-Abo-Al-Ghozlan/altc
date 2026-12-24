@@ -100,6 +100,17 @@ def run():
                         expect(page.locator("#hero-video")).not_to_have_attribute("src", re.compile(".+"))
                         expect(page.locator("#hero .lang-video")).to_have_count(1)
 
+                    assert "lang=en" in page.url
+                    page.go_back()
+                    expect(page.locator("html")).to_have_attribute("lang", "zh")
+                    page.go_forward()
+                    expect(page.locator("html")).to_have_attribute("lang", "en")
+                    page.goto(origin + "/?lang=ar#services", wait_until="domcontentloaded")
+                    expect(page.locator("html")).to_have_attribute("lang", "ar")
+                    expect(page.locator('.lang-select[data-lang="en"]')).to_have_attribute("href", origin + "/?lang=en#services")
+                    page.goto(origin + "/?lang=en#services", wait_until="domcontentloaded")
+                    expect(page.locator("html")).to_have_attribute("lang", "en")
+                    assert page.locator("body").evaluate("(body) => body.style.fontFamily") == ""
                     expect(page.locator("#services")).to_have_count(1)
                     expect(page.locator("#services .service-overview-card")).to_have_count(3)
                     # Dispatch to the moving orbit thumbnail to test its browser handler without a timing-sensitive pointer.
