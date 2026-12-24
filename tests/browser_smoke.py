@@ -48,6 +48,12 @@ def run():
                     page.on("pageerror", lambda error: errors.append(getattr(error, "stack", None) or str(error)))
                     page.goto(origin + "/", wait_until="domcontentloaded")
                     expect(page.locator("html")).to_have_attribute("lang", "en")
+                    page.keyboard.press("Tab")
+                    expect(page.get_by_role("link", name="Skip to main content")).to_be_focused()
+                    page.keyboard.press("Enter")
+                    expect(page.get_by_role("main")).to_be_focused()
+                    expect(page.get_by_role("navigation", name="Primary navigation")).to_have_count(1)
+
                     expect(page.locator("#hero .lang-video")).to_have_count(1)
                     expect(page.locator("#hero-video")).to_have_attribute("poster", "assets/bg.jpeg")
                     assert page.locator("#hero-video").get_attribute("src") is None
@@ -81,6 +87,11 @@ def run():
                         page.locator("#languageDropdown").click()
                         page.locator(f'.lang-select[data-lang="{locale}"]').click()
                         expect(page.locator("html")).to_have_attribute("lang", locale)
+                        skip_names = {"ar": "انتقل إلى المحتوى الرئيسي", "es": "Ir al contenido principal", "zh": "跳转到主要内容", "en": "Skip to main content"}
+                        nav_names = {"ar": "التنقل الرئيسي", "es": "Navegación principal", "zh": "主导航", "en": "Primary navigation"}
+                        expect(page.get_by_role("link", name=skip_names[locale])).to_have_count(1)
+                        expect(page.get_by_role("navigation", name=nav_names[locale])).to_have_count(1)
+
                         expect(page.locator("html")).to_have_attribute("dir", "rtl" if locale == "ar" else "ltr")
                         assert page.locator("#hero-video").get_attribute("src") is None
                         page.emulate_media(reduced_motion="no-preference")
