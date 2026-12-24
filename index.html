@@ -1003,6 +1003,9 @@
           type="button"
           data-bs-toggle="collapse"
           data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -6155,6 +6158,15 @@ function setLanguage(lang) {
   }
   
   document.documentElement.lang = lang;
+
+  const navigationLabels = {
+    en: 'Toggle navigation',
+    ar: 'فتح أو إغلاق قائمة التنقل',
+    es: 'Abrir o cerrar el menú de navegación',
+    zh: '打开或关闭导航菜单'
+  };
+  document.querySelector('.navbar-toggler')
+    ?.setAttribute('aria-label', navigationLabels[lang] || navigationLabels.en);
   
   // Update all translatable elements
   const elements = document.querySelectorAll('[data-translate]');
@@ -6264,35 +6276,32 @@ document.addEventListener('DOMContentLoaded', function() {
     const navbarCollapse = document.getElementById('navbarNav');
     const navbarToggler = document.querySelector('.navbar-toggler');
     
-    // Function to close navbar
+    if (!navbarCollapse || !navbarToggler) return;
+
+    // Let Bootstrap manage disclosure state and reuse the collapse instance.
     function closeNavbar() {
-        if (navbarCollapse.classList.contains('show')) {
-            // Bootstrap 5 way to close navbar
-            const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
-                toggle: false
-            });
-            bsCollapse.hide();
-            
-            // Update aria-expanded attribute
-            navbarToggler.setAttribute('aria-expanded', 'false');
+        if (navbarCollapse.classList.contains('show') && window.bootstrap?.Collapse) {
+            bootstrap.Collapse.getOrCreateInstance(navbarCollapse, { toggle: false }).hide();
         }
     }
-    
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && navbarCollapse.classList.contains('show')) {
+            closeNavbar();
+            navbarToggler.focus();
+        }
+    });
+
     // Close navbar when clicking any nav link
     document.querySelectorAll('.nav-link:not(.dropdown-toggle)').forEach(link => {
         link.addEventListener('click', closeNavbar);
     });
     
-    // Close navbar when clicking language dropdown items
+    // The language handler above already changes the language; only close here.
     document.querySelectorAll('.lang-select').forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            const lang = this.getAttribute('data-lang');
-            setLanguage(lang);
-            closeNavbar();
-        });
+        link.addEventListener('click', closeNavbar);
     });
-    
+
     // Close navbar when clicking anywhere outside (optional)
     document.addEventListener('click', function(event) {
         const isClickInsideNavbar = navbarCollapse.contains(event.target) || 
