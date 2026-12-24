@@ -4836,21 +4836,23 @@ document.addEventListener('DOMContentLoaded', function() {
           <span class="heading" data-translate="contact_title">Contact Us</span>
         
           <div class="form-group col-12">
-            <input class="form-input" id="contact-name" required type="text" autocomplete="name" />
+            <input class="form-input" id="contact-name" maxlength="100" required type="text" autocomplete="name" />
             <label for="contact-name" data-translate="contact_name">Name</label>
           </div>
       
           <div class="form-group col-12">
-            <input class="form-input" id="contact-email" required type="email" autocomplete="email" />
+            <input class="form-input" id="contact-email" maxlength="254" required type="email" autocomplete="email" />
             <label for="contact-email" data-translate="contact_email">Email</label>
           </div>
       
           <div class="form-group col-12">
-            <textarea class="form-input" id="contact-message" rows="5" required></textarea>
+            <textarea class="form-input" id="contact-message" rows="5" maxlength="1200" required></textarea>
             <label for="contact-message" data-translate="contact_message">Message</label>
           </div>
       
-          <button type="submit" class="conbtn" data-translate="contact_submit">Send Message</button>
+          <p id="contact-draft-note" class="contact-draft-note" data-translate="contact_draft_note">This form prepares an enquiry draft on your device. It does not send it to the company.</p>
+          <button type="button" id="contact-copy-draft" class="conbtn" data-translate="contact_copy_draft" aria-describedby="contact-draft-note" hidden>Copy enquiry draft</button>
+          <p id="contact-draft-status" role="status" class="contact-draft-note"></p>
         </form>
       </div>
     </section>
@@ -4964,6 +4966,8 @@ document.addEventListener('DOMContentLoaded', function() {
         color: #ffc020;
       }
   
+      .contact-draft-note { color: #e5e5e5; font-size: .9rem; line-height: 1.5; }
+      #contact-copy-draft[hidden] { display: none; }
       /* Button */
       .conbtn {
         border-radius: 8px;
@@ -5305,6 +5309,11 @@ const translations = {
     contact_email: "Email",
     contact_message: "Message",
     contact_submit: "Send Message",
+    contact_draft_note: "This form prepares an enquiry draft on your device. It does not send it to the company.",
+    contact_copy_draft: "Copy enquiry draft",
+    contact_draft_copied: "Draft copied. No message was sent.",
+    contact_draft_failed: "Copying is unavailable. You can manually copy the fields above.",
+    contact_draft_required: "Please enter a value, not just spaces.",
     footer_mobile: "Mobile: 0544777959 | 05336999619",
     footer_country: "Saudi Arabia",
     footer_vat: "VAT: 310198822200003 | C.R: 4700116838",
@@ -5519,6 +5528,11 @@ const translations = {
     contact_email: "البريد الإلكتروني",
     contact_message: "الرسالة",
     contact_submit: "إرسال الرسالة",
+    contact_draft_note: "يُعد هذا النموذج مسودة استفسار على جهازك. ولا يرسلها إلى الشركة.",
+    contact_copy_draft: "نسخ مسودة الاستفسار",
+    contact_draft_copied: "تم نسخ المسودة. لم تُرسل أي رسالة.",
+    contact_draft_failed: "النسخ غير متاح. يمكنك نسخ الحقول أعلاه يدويًا.",
+    contact_draft_required: "يرجى إدخال قيمة، وليس مسافات فقط.",
     footer_mobile: "جوال: 0544777959 | 05336999619",
     footer_country: "المملكة العربية السعودية",
     footer_vat: "الرقم الضريبي: 310198822200003 | السجل التجاري: 4700116838",
@@ -5733,6 +5747,11 @@ const translations = {
     contact_email: "Correo Electrónico",
     contact_message: "Mensaje",
     contact_submit: "Enviar Mensaje",
+    contact_draft_note: "Este formulario prepara un borrador de consulta en tu dispositivo. No lo envía a la empresa.",
+    contact_copy_draft: "Copiar borrador de consulta",
+    contact_draft_copied: "Borrador copiado. No se ha enviado ningún mensaje.",
+    contact_draft_failed: "No se puede copiar. Puedes copiar manualmente los campos anteriores.",
+    contact_draft_required: "Introduce un valor, no solo espacios.",
     footer_mobile: "Móvil: 0544777959 | 05336999619",
     footer_country: "Arabia Saudita",
     footer_vat: "IVA: 310198822200003 | C.R: 4700116838",
@@ -5947,6 +5966,11 @@ const translations = {
     contact_email: "电子邮件",
     contact_message: "留言",
     contact_submit: "发送留言",
+    contact_draft_note: "此表单仅在您的设备上准备咨询草稿，不会将其发送给公司。",
+    contact_copy_draft: "复制咨询草稿",
+    contact_draft_copied: "已复制草稿。未发送任何消息。",
+    contact_draft_failed: "无法复制。您可以手动复制上方字段。",
+    contact_draft_required: "请输入内容，而非仅输入空格。",
     footer_mobile: "手机：0544777959 | 05336999619",
     footer_country: "沙特阿拉伯",
     footer_vat: "增值税号：310198822200003 | 商业注册号：4700116838",
@@ -6181,6 +6205,9 @@ function setLanguage(lang) {
   // Clear the previous inline Arabic font on return to a left-to-right locale.
   document.body.style.fontFamily = lang === 'ar' ? "'Tahoma', 'Arial', sans-serif" : '';
   updateLanguageLinks();
+  const draftStatus = document.getElementById('contact-draft-status');
+  if (draftStatus) draftStatus.textContent = navigator.clipboard?.writeText ? '' : translations[lang].contact_draft_failed;
+  document.querySelectorAll('#contact .form-input').forEach(field => field.setCustomValidity(''));
 }
 
 // Select one hero media resource. Spanish and Chinese reuse the existing English video.
@@ -6222,6 +6249,42 @@ function updateDecorativeMotion() {
 }
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', updateDecorativeMotion);
 
+// The contact form has no approved delivery endpoint. Prepare local drafts only.
+function setupContactDraft() {
+  const form = document.querySelector('#contact form.form');
+  const button = document.getElementById('contact-copy-draft');
+  const status = document.getElementById('contact-draft-status');
+  if (!form || !button || !status) return;
+  const fields = ['name', 'email', 'message'].map(key => ({
+    key, field: document.getElementById('contact-' + key)
+  }));
+  const language = () => translations[normalizeLanguage(document.documentElement.lang)];
+  // Prevent implicit submit/navigation even if Enter is pressed in a form field.
+  form.addEventListener('submit', event => event.preventDefault());
+  fields.forEach(({field}) => field.addEventListener('input', () => {
+    field.setCustomValidity('');
+    status.textContent = '';
+  }));
+
+  if (!navigator.clipboard?.writeText) {
+    status.textContent = language().contact_draft_failed;
+    return;
+  }
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    const strings = language();
+    fields.forEach(({field}) => field.setCustomValidity(field.value.trim() ? '' : strings.contact_draft_required));
+    if (!form.reportValidity()) return;
+    const message = fields.map(({key,field}) => strings['contact_' + key] + ': ' + field.value.trim()).join('\n');
+    try {
+      await navigator.clipboard.writeText(message);
+      status.textContent = language().contact_draft_copied;
+    } catch {
+      status.textContent = language().contact_draft_failed;
+    }
+  });
+}
+
 // Initialize the locale from an explicit URL, then navigation history, then storage.
 document.addEventListener('DOMContentLoaded', function() {
   const initialLanguage = languageFromLocation(window.location.href, window.history.state);
@@ -6232,6 +6295,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // The page remains usable when history updates are blocked.
   }
   setLanguage(initialLanguage);
+  setupContactDraft();
   updateDecorativeMotion();
 
   document.querySelectorAll('.lang-select').forEach(link => {

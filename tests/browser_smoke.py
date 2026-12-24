@@ -168,6 +168,14 @@ def run():
                     expect(page.locator("#projects video[src]")).to_have_count(0)
                     page.emulate_media(reduced_motion="reduce")
                     assert not page.locator("form.form").evaluate("(form) => form.checkValidity()")
+                    context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)
+                    page.locator("#contact-name").fill("Sample visitor")
+                    page.locator("#contact-email").fill("sample@example.test")
+                    page.locator("#contact-message").fill("Synthetic inquiry — no delivery")
+                    page.get_by_role("button", name="Copy enquiry draft").click()
+                    expect(page.locator("#contact-draft-status")).to_have_text("Draft copied. No message was sent.")
+                    assert "Synthetic inquiry" in page.evaluate("navigator.clipboard.readText()")
+
                     assert not errors, f"{size}: unexpected JS errors: {errors}"
                     page.goto(origin + "/landing-page.html", wait_until="domcontentloaded")
                     expect(page.locator('a[download][href="assets/Afkar_Al_Tatweer_Profile.pdf"]')).to_have_count(1)
