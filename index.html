@@ -3792,8 +3792,7 @@
     <section id="projects">
       <div class="project-slider">
         <div class="project-slide active">
-          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
-            <source src="assets/bg-new.mp4" type="video/mp4" />
+          <video class="video-background" data-project-src="assets/bg-new.mp4" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
           </video>
           <div class="section-overlay"></div>
           <div class="project-info">
@@ -3802,8 +3801,7 @@
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
-            <source src="assets/bg-new2.mp4" type="video/mp4" />
+          <video class="video-background" data-project-src="assets/bg-new2.mp4" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
           </video>
           <div class="section-overlay"></div>
           <div class="project-info">
@@ -3812,8 +3810,7 @@
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
-            <source src="assets/bg-new-3.mp4" type="video/mp4" />
+          <video class="video-background" data-project-src="assets/bg-new-3.mp4" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
           </video>
           <div class="section-overlay"></div>
           <div class="project-info">
@@ -3822,23 +3819,21 @@
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
-            <source src="assets/bg-new-4.mp4" type="video/mp4" />
+          <video class="video-background" data-project-src="assets/bg-new-4.mp4" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
           </video>
           <div class="section-overlay"></div>
           <div class="project-info">
           </div>
         </div>
         <div class="project-slide">
-          <video class="video-background" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
-            <source src="assets/bg-new-5.mp4" type="video/mp4" />
+          <video class="video-background" data-project-src="assets/bg-new-5.mp4" muted loop playsinline preload="none" aria-hidden="true" poster="assets/bg.jpeg">
           </video>
           <div class="section-overlay"></div>
           <div class="project-info">
           </div>
         </div>
         <div class="project-nav">
-          <button class="btn btn-outline-light me-2 project-prev">
+          <button class="btn btn-outline-light me-2 project-prev" type="button" aria-label="Previous project video">
             <svg
               width="24"
               height="24"
@@ -3855,7 +3850,7 @@
               />
             </svg>
           </button>
-          <button class="btn btn-outline-light project-next">
+          <button class="btn btn-outline-light project-next" type="button" aria-label="Next project video">
             <svg
               width="24"
               height="24"
@@ -5025,10 +5020,40 @@ document.addEventListener('DOMContentLoaded', function() {
       const prevBtn = document.querySelector(".project-prev");
       const nextBtn = document.querySelector(".project-next");
       let currentSlide = 0;
+      let projectReelVisible = false;
+      const projectReel = document.getElementById("projects");
+      const projectReelObserver = new IntersectionObserver(entries => {
+        projectReelVisible = entries.some(entry => entry.isIntersecting);
+        refreshProjectVideo();
+      });
+      projectReelObserver.observe(projectReel);
+
+      function refreshProjectVideo() {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        slides.forEach((slide, index) => {
+          const video = slide.querySelector("video[data-project-src]");
+          const active = index === currentSlide && projectReelVisible && !document.hidden && !reduce;
+          if (!active) {
+            video.pause();
+            if (video.hasAttribute("src")) {
+              video.removeAttribute("src");
+              video.load();
+            }
+            return;
+          }
+          if (!video.hasAttribute("src")) {
+            video.setAttribute("src", video.dataset.projectSrc);
+            video.load();
+          }
+          if (video.paused) video.play().catch(() => {});
+        });
+      }
+      document.addEventListener("visibilitychange", refreshProjectVideo);
 
       function showSlide(index) {
         slides.forEach((slide) => slide.classList.remove("active"));
         slides[index].classList.add("active");
+        refreshProjectVideo();
       }
 
       prevBtn.addEventListener("click", () => {
@@ -5043,7 +5068,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
       // Auto slide only when the visitor has not requested reduced motion.
       setInterval(() => {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (!projectReelVisible || document.hidden || projectReel.matches(":hover") || projectReel.contains(document.activeElement) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         currentSlide = (currentSlide + 1) % slides.length;
         showSlide(currentSlide);
       }, 5000);
@@ -5073,6 +5098,8 @@ const translations = {
     nav_home: "Home",
     skip_main: "Skip to main content",
     primary_navigation: "Primary navigation",
+    project_video_prev: "Previous project video",
+    project_video_next: "Next project video",
     nav_about: "About",
     nav_services: "Services",
     nav_achievements: "Achievements",
@@ -5285,6 +5312,8 @@ const translations = {
     nav_home: "الرئيسية",
     skip_main: "انتقل إلى المحتوى الرئيسي",
     primary_navigation: "التنقل الرئيسي",
+    project_video_prev: "فيديو المشروع السابق",
+    project_video_next: "فيديو المشروع التالي",
     nav_about: "من نحن",
     nav_services: "الخدمات",
     nav_achievements: "الإنجازات",
@@ -5489,6 +5518,8 @@ const translations = {
     nav_home: "Inicio",
     skip_main: "Ir al contenido principal",
     primary_navigation: "Navegación principal",
+    project_video_prev: "Vídeo anterior del proyecto",
+    project_video_next: "Vídeo siguiente del proyecto",
     nav_about: "Nosotros",
     nav_services: "Servicios",
     nav_achievements: "Logros",
@@ -5693,6 +5724,8 @@ const translations = {
     nav_home: "首页",
     skip_main: "跳转到主要内容",
     primary_navigation: "主导航",
+    project_video_prev: "上一个项目视频",
+    project_video_next: "下一个项目视频",
     nav_about: "关于我们",
     nav_services: "服务",
     nav_achievements: "成就",
@@ -5968,6 +6001,8 @@ function setLanguageOLD(lang) {
 function setLanguage(lang) {
   lang = normalizeLanguage(lang);
   document.querySelector('nav.navbar').setAttribute('aria-label', translations[lang].primary_navigation);
+  document.querySelector('.project-prev').setAttribute('aria-label', translations[lang].project_video_prev);
+  document.querySelector('.project-next').setAttribute('aria-label', translations[lang].project_video_next);
   console.log('Setting language to:', lang);
   
   // Set RTL for Arabic only, LTR for others
@@ -6065,10 +6100,11 @@ function switchHeroVideo(lang) {
 function updateDecorativeMotion() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   switchHeroVideo(document.documentElement.lang);
-  document.querySelectorAll('video.video-background').forEach(video => {
+  document.querySelectorAll('video.video-background:not([data-project-src])').forEach(video => {
     if (reduce) video.pause();
     else if (video.paused) video.play().catch(() => {});
   });
+  refreshProjectVideo();
 }
 window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', updateDecorativeMotion);
 
