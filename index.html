@@ -1958,7 +1958,7 @@
             style="padding-top: 0px; margin-top: -135px"
           >
             <!-- Updated orbit gallery to use actual project images -->
-<div class="orbit-gallery-container">
+<div class="orbit-gallery-container" id="project-gallery">
   <div class="orbit-gallery">
     <button type="button" class="orbit-project" style="--i: 1" aria-controls="magnified-gallery" aria-expanded="false">
       <img src="assets/Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/main.png" alt="Asphalt Work Project" data-project="asphalt">
@@ -2447,6 +2447,16 @@
     }
 
     projectOpen.addEventListener('click', () => openMagnifiedGallery(projectChoice.value, projectOpen));
+
+    // Service links connect published capabilities to the matching existing evidence.
+    document.addEventListener('click', event => {
+      const link = event.target.closest?.('a[data-gallery-project]');
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const projectKey = link.dataset.galleryProject;
+      if (!Object.prototype.hasOwnProperty.call(projectGalleries, projectKey)) return;
+      event.preventDefault();
+      openMagnifiedGallery(projectKey, link);
+    });
 
     function openMagnifiedGallery(projectKey, opener) {
       if (!Object.prototype.hasOwnProperty.call(projectGalleries, projectKey) || !projectGalleries[projectKey].length) return;
@@ -3654,14 +3664,24 @@
           <article class="service-overview-card">
             <h3 data-translate="service_concrete">Concrete works</h3>
             <p data-translate="project1_description">Execution of concrete works for model buildings in The Line Neom project</p>
+            <div class="service-project-links">
+              <a href="#project-gallery" data-gallery-project="neom" aria-controls="magnified-gallery" aria-expanded="false" data-translate="service_photos_neom">NEOM concrete photos</a>
+              <a href="#project-gallery" data-gallery-project="jeddah" aria-controls="magnified-gallery" aria-expanded="false" data-translate="service_photos_jeddah">Jeddah stadium concrete photos</a>
+            </div>
           </article>
           <article class="service-overview-card">
             <h3 data-translate="service_water">Water and sewage networks</h3>
             <p data-translate="project2_description">Infrastructure works - Water and sewage networks works</p>
+            <div class="service-project-links">
+              <a href="#project-gallery" data-gallery-project="water" aria-controls="magnified-gallery" aria-expanded="false" data-translate="service_photos_water">Water and sewage network photos</a>
+            </div>
           </article>
           <article class="service-overview-card">
             <h3 data-translate="service_asphalt">Asphalt works</h3>
             <p data-translate="project4_description">Asphalt work Substation Yanbu04-BSB-ESF-IWP 380/110KV</p>
+            <div class="service-project-links">
+              <a href="#project-gallery" data-gallery-project="asphalt" aria-controls="magnified-gallery" aria-expanded="false" data-translate="service_photos_asphalt">Yanbu asphalt photos</a>
+            </div>
           </article>
         </div>
         <a class="service-overview-link" href="#projects" data-translate="hero_projects">Projects</a>
@@ -3698,6 +3718,30 @@
         overflow-wrap: anywhere;
         margin: 0;
       }
+      .service-project-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .service-project-links a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 7px 11px;
+        border: 1px solid rgba(255, 180, 0, 0.45);
+        border-radius: 6px;
+        color: #f6d77b;
+        font-size: .95rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .service-project-links a:hover, .service-project-links a:focus-visible {
+        background: rgba(255,180,0,.12);
+        outline: 2px solid #f6d77b;
+        outline-offset: 2px;
+      }
+      #project-gallery { scroll-margin-top: 6rem; }
       .service-overview-link {
         display: inline-block;
         color: var(--accent-color);
@@ -5315,6 +5359,10 @@ const translations = {
     "magnifiedProjectTitle": "Project Gallery",
     gallery_image_label: "Image",
     gallery_browse_label: "Browse project photos",
+    service_photos_neom: "NEOM concrete photos",
+    service_photos_jeddah: "Jeddah stadium concrete photos",
+    service_photos_water: "Water and sewage network photos",
+    service_photos_asphalt: "Yanbu asphalt photos",
     gallery_view_photos: "View photos",
     gallery_collection: "Collection",
     gallery_photo_count: "Image {current} of {total}",
@@ -5525,6 +5573,10 @@ const translations = {
     "magnifiedProjectTitle": "معرض المشاريع",
     gallery_image_label: "الصورة",
     gallery_browse_label: "تصفح صور المشاريع",
+    service_photos_neom: "صور أعمال الخرسانة في نيوم",
+    service_photos_jeddah: "صور أعمال الخرسانة في استاد جدة",
+    service_photos_water: "صور شبكات المياه والصرف الصحي",
+    service_photos_asphalt: "صور أعمال الأسفلت في ينبع",
     gallery_view_photos: "عرض الصور",
     gallery_collection: "مجموعة",
     gallery_photo_count: "الصورة {current} من {total}",
@@ -5735,6 +5787,10 @@ const translations = {
     "magnifiedProjectTitle": "Galería de Proyectos",
     gallery_image_label: "Imagen",
     gallery_browse_label: "Explorar fotos de proyectos",
+    service_photos_neom: "Fotos de hormigón de NEOM",
+    service_photos_jeddah: "Fotos de hormigón del estadio de Yeda",
+    service_photos_water: "Fotos de redes de agua y saneamiento",
+    service_photos_asphalt: "Fotos del asfalto de Yanbu",
     gallery_view_photos: "Ver fotos",
     gallery_collection: "Colección",
     gallery_photo_count: "Imagen {current} de {total}",
@@ -5945,6 +6001,10 @@ const translations = {
     "magnifiedProjectTitle": "项目图库",
     gallery_image_label: "图片",
     gallery_browse_label: "浏览项目照片",
+    service_photos_neom: "NEOM 混凝土施工照片",
+    service_photos_jeddah: "吉达体育场混凝土施工照片",
+    service_photos_water: "供水和污水管网照片",
+    service_photos_asphalt: "延布沥青施工照片",
     gallery_view_photos: "查看照片",
     gallery_collection: "相册",
     gallery_photo_count: "第 {current} 张，共 {total} 张",
